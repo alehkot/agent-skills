@@ -5,7 +5,7 @@ description: >-
   Use when handing off execution, transferring unfinished work, compacting task
   context for a restart, or preserving pitfalls and next actions before switching
   agents. Return the prompt in chat; save a Markdown copy when requested.
-  Assumes access to the same repository, knowledge base, and system state.
+  Identify which workspace and artifacts the receiving session needs.
 ---
 
 # Handoff
@@ -19,7 +19,13 @@ facts under several headings.
 Read the requested focus, task history, and available artifacts. For code, check
 the workspace, branch/revision, and relevant staged, unstaged and untracked work.
 For documents or knowledge bases, check source and output paths. Distinguish
-task-owned changes from pre-existing work. When inspection is unavailable, use
+task-owned changes from pre-existing work. A matching repository and commit do
+not establish that staged, unstaged or untracked work carried over. If resuming
+depends on such work, give its location and how to recognize it, plus a verified
+recovery source if one already exists. Tell the receiver to check that the work
+is present before editing. If it is missing and cannot be safely recovered,
+pause that slice; do not silently restart from a clean copy or assume permission
+to publish the work as a way to transfer it. When inspection is unavailable, use
 supplied evidence with its provenance; do not invent a missing file or tool.
 
 Preserve the original objective, accepted corrections, decisions and delegated

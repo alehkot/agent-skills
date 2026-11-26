@@ -7,8 +7,8 @@ subsections, and state each fact once. Missing information belongs here only if
 it changes the next action; do not list every unavailable workspace detail.
 
 ````markdown
-Continue the task below in the same workspace. Resume unfinished work and
-preserve existing changes.
+Continue the task below with the workspace and artifacts identified in State.
+Before editing, verify any required local changes are present. Preserve existing changes.
 
 Objective: <original desired outcome and accepted corrections>
 Acceptance: <the task's finish line and evidence needed to claim it>
@@ -53,6 +53,11 @@ Restart:
   decision. A session-local handle is not automatically usable after a restart.
   Ordinary unstarted actions can proceed within their existing authorization,
   retaining necessary current-state checks without speculative recovery detours.
+- **Workspace-local changes:** include the original workspace, affected paths
+  and local-only state when needed. A clean copy at the same commit is not a
+  substitute. Point to a verified recovery artifact if available. If the changes
+  cannot be found or safely recovered, report the blocker for that slice rather
+  than silently starting it over.
 - **Temporary notes:** embed essential decisions and the next action as well as
   linking the note, so its disappearance does not prevent a useful restart.
 - **Permissions:** preserve prior authorization and its scope without requesting

@@ -73,9 +73,10 @@ verification results, and exactly where to restart.
 
 The prompt appears in chat. Add `Save it to /tmp/export-handoff.md` to request a
 file too; a save request without a destination uses a unique temporary folder.
-The next agent is assumed to have the same files and system, but no conversation
-history. The prompt preserves essential decisions even if a temporary note is
-lost, and directs the receiving agent to verify current state before acting.
+The next agent has no conversation history and may not share the same workspace.
+The prompt preserves essential decisions even if a temporary note is lost. When
+unfinished changes are only local, it tells the receiving agent how to verify
+that those changes are present or recover them from a verified copy, if available.
 It does not launch an agent or transfer a runtime's goal object.
 
 Attempts with unknown outcomes and operations still running are preserved as
