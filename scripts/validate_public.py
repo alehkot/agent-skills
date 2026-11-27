@@ -81,9 +81,15 @@ def markdown_links(text: str) -> list[str]:
     code spans over a whole line first can hide real links between two titles.
     This is a deliberately small scanner, not a complete CommonMark parser.
     """
+    # A bare destination can contain escaped parentheses or balanced pairs.
+    # Bound nesting to three levels; use angle brackets for deeper paths.
+    atom = r"(?:\\[()\\]|\\(?![()\\])|[^\s()\\])"
+    bare = rf"{atom}*"
+    for _ in range(3):
+        bare = rf"(?:{atom}|\({bare}\))*"
     link = re.compile(
         r'\[[^\]\n]*\]\([ \t]*'
-        r'(?:<(?P<angle>[^<>\n]*)>|(?P<bare>[^\s()]*))'
+        rf'(?:<(?P<angle>[^<>\n]*)>|(?P<bare>{bare}))'
         r'''(?:[ \t]+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^)\\])*\)))?'''
         r'[ \t]*\)'
     )
@@ -105,9 +111,10 @@ def markdown_links(text: str) -> list[str]:
             if line[position] == "[":
                 match = link.match(line, position)
                 if match:
-                    result.append(
-                        match["angle"] if match["angle"] is not None else match["bare"]
-                    )
+                    target = match["angle"]
+                    if target is None:
+                        target = re.sub(r"\\([()\\])", r"\1", match["bare"])
+                    result.append(target)
                     position = match.end()
                     continue
             position += 1

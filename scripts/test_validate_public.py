@@ -45,6 +45,21 @@ class MarkdownLinksTests(unittest.TestCase):
                     ["one.md"],
                 )
 
+    def test_bare_destinations_with_parentheses(self) -> None:
+        text = (
+            '[One](guide(v2).md "Version 2") '
+            r'[Two](guide\(v2\).md#notes) '
+            '[Three](guide(v(2(1))).md) [Next](next.md)'
+        )
+        self.assertEqual(
+            validator.markdown_links(text),
+            ["guide(v2).md", "guide(v2).md#notes", "guide(v(2(1))).md", "next.md"],
+        )
+
+    def test_unbalanced_destination_is_not_a_link(self) -> None:
+        text = r'[Unclosed](guide(v2.md) [Escaped close](guide.md\) [Next](next.md)'
+        self.assertEqual(validator.markdown_links(text), ["next.md"])
+
     def test_escaped_opening_backtick_does_not_hide_live_link(self) -> None:
         self.assertEqual(
             validator.markdown_links(r'\` [Actual](actual.md) `'),
@@ -190,6 +205,18 @@ class LinkValidationTests(unittest.TestCase):
         (self.root / "skills/example/references/guide.md").unlink()
         with self.assertRaises(ValueError):
             validator.check_links(self.skill, "[Guide](references/guide.md)")
+
+    def test_parenthesized_destination_uses_existing_bundle_and_anchor_rules(self) -> None:
+        name = "skills/example/references/guide(v2).md"
+        (self.root / name).write_text("# Notes\n", encoding="utf-8")
+        for destination in ("references/guide(v2).md", r"references/guide\(v2\).md"):
+            with self.subTest(destination=destination):
+                with self.assertRaisesRegex(ValueError, "not in the bundle"):
+                    validator.check_links(self.skill, f"[Guide]({destination})")
+                with patch.object(validator, "PUBLIC_FILES", validator.PUBLIC_FILES | {name}):
+                    validator.check_links(self.skill, f'[Guide]({destination}#notes "Read notes")')
+                    with self.assertRaisesRegex(ValueError, "incorrect anchor"):
+                        validator.check_links(self.skill, f"[Guide]({destination}#missing)")
 
     def test_external_destinations_are_not_local_dependencies(self) -> None:
         for destination in (

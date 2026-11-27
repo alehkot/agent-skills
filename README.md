@@ -234,9 +234,10 @@ python3 scripts/test_validate_public.py
 ```
 
 It checks the tracked file inventory, skill metadata, and bundled inline Markdown
-links, including quoted link titles and ATX-heading fragments. Local destinations
-must be tracked bundle files; links within a skill must stay in that standalone
-skill. SKILL.md frontmatter is metadata, not Markdown: its text cannot supply
+links, including quoted link titles, ATX-heading fragments, and paths with escaped
+or balanced parentheses (up to three nested levels in a bare destination).
+Local destinations must be tracked bundle files; links within a skill must stay
+in that standalone skill. SKILL.md frontmatter is metadata, not Markdown: its text cannot supply
 body links or heading anchors. Fenced examples and same-line code spans are not
 treated as live links.
 The checker handles the bundle's Markdown conventions, not all CommonMark syntax
