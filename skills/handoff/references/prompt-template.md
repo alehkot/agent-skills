@@ -49,8 +49,11 @@ Restart:
   owner, and available status or recovery route. Start by reconciling unknown
   effects or observing existing work before repeating an operation. Carry a
   known retry/idempotency contract exactly; do not infer one from a timeout.
-  If no safe recovery route is known, retain the uncertainty and blocked replay
-  decision. A session-local handle is not automatically usable after a restart.
+  For a time-limited retry, carry the expiry or the time and rule that establish
+  it. Check the execution clock before retrying; an expired or unverified window
+  does not resolve the original attempt or make a replacement key safe. If no
+  safe recovery route is known, retain the uncertainty and blocked replay decision.
+  A session-local handle is not automatically usable after a restart.
   Ordinary unstarted actions can proceed within their existing authorization,
   retaining necessary current-state checks without speculative recovery detours.
 - **Workspace-local changes:** include the original workspace, affected paths

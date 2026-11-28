@@ -58,9 +58,13 @@ Start the restart sequence with the pending operation and its artifact, folding
 necessary inspection into that action. If an attempt may already have taken
 effect or is still running, first reconcile its state or observe the existing
 work instead of blindly repeating it. A timeout does not prove that nothing
-happened. Preserve any known retry/idempotency contract and its exact parameters;
-do not invent a safe retry, status tool, or receipt. If the outcome cannot be
-resolved safely, keep that uncertainty and the blocked replay decision explicit.
+happened. Preserve any known retry/idempotency contract, exact parameters, and
+expiry or time reference. Make a time-limited retry conditional on checking the
+actual time at execution, not the time this prompt was written. If the safe window
+has passed or cannot be established, keep the original outcome unknown and do not
+retry under either the old key or a new one on that evidence alone. Use an
+available read-only reconciliation route; if none is known, state the blocker.
+Do not invent a safe retry, status tool, or receipt.
 For unstarted authorized actions, retain necessary current-state checks without
 adding speculative recovery detours.
 
