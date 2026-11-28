@@ -56,6 +56,18 @@ class MarkdownLinksTests(unittest.TestCase):
             ["guide(v2).md", "guide(v2).md#notes", "guide(v(2(1))).md", "next.md"],
         )
 
+    def test_inline_link_labels_may_contain_escaped_brackets(self) -> None:
+        text = (
+            r'[Guide \[draft\]](guide.md#notes "Read notes") '
+            r'[Trailing slash \\](path.md) '
+            r'\[Example \[draft\]](fake.md) '
+            r'`[Code \[draft\]](fiction.md)` '
+            r'[Next](next.md)'
+        )
+        self.assertEqual(
+            validator.markdown_links(text), ["guide.md#notes", "path.md", "next.md"]
+        )
+
     def test_unbalanced_destination_is_not_a_link(self) -> None:
         text = r'[Unclosed](guide(v2.md) [Escaped close](guide.md\) [Next](next.md)'
         self.assertEqual(validator.markdown_links(text), ["next.md"])
@@ -217,6 +229,22 @@ class LinkValidationTests(unittest.TestCase):
                     validator.check_links(self.skill, f'[Guide]({destination}#notes "Read notes")')
                     with self.assertRaisesRegex(ValueError, "incorrect anchor"):
                         validator.check_links(self.skill, f"[Guide]({destination}#missing)")
+
+    def test_escaped_link_label_uses_existing_bundle_and_reference_rules(self) -> None:
+        body = (
+            r'[Guide \[draft\]](references/guide.md#real-heading)' + '\n'
+            + '[Space](<references/with space.md>)\n'
+        )
+        self.skill_with_metadata(body)
+        validator.validate_reference_resources(self.root / "skills/example")
+        with self.assertRaisesRegex(ValueError, "not in the bundle"):
+            validator.check_links(
+                self.skill, r'[Guide \[draft\]](references/missing.md)'
+            )
+        with self.assertRaisesRegex(ValueError, "incorrect anchor"):
+            validator.check_links(
+                self.skill, r'[Guide \[draft\]](references/guide.md#missing)'
+            )
 
     def test_external_destinations_are_not_local_dependencies(self) -> None:
         for destination in (

@@ -88,7 +88,8 @@ def markdown_links(text: str) -> list[str]:
     for _ in range(3):
         bare = rf"(?:{atom}|\({bare}\))*"
     link = re.compile(
-        r'\[[^\]\n]*\]\([ \t]*'
+        # A backslash-escaped bracket is label text, not a delimiter.
+        r'\[(?:\\[\\\[\]]|\\(?![\\\[\]])|[^\\\]\n])*\]\([ \t]*'
         rf'(?:<(?P<angle>[^<>\n]*)>|(?P<bare>{bare}))'
         r'''(?:[ \t]+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^)\\])*\)))?'''
         r'[ \t]*\)'
