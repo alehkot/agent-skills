@@ -238,10 +238,12 @@ links, including quoted link titles, ATX-heading fragments, and paths with escap
 or balanced parentheses (up to three nested levels in a bare destination).
 Local destinations must be tracked bundle files; links within a skill must stay
 in that standalone skill. SKILL.md frontmatter is metadata, not Markdown: its text cannot supply
-body links or heading anchors. Fenced examples and same-line code spans are not
-treated as live links.
-The checker handles the bundle's Markdown conventions, not all CommonMark syntax
-(such as reference-style links, HTML links, or Setext headings). The regression
+body links or heading anchors. Fenced examples, same-line code spans, and
+[top-level HTML comment blocks](https://spec.commonmark.org/0.31.2/#html-blocks)
+do not supply live links. Fenced examples and those comment blocks also do not
+supply heading anchors. The checker handles the bundle's Markdown conventions,
+not all CommonMark syntax (such as reference-style links, inline HTML comments,
+HTML links, or Setext headings). The regression
 tests run with the same standard-library-only requirements.
 It also requires each skill's bundled `LICENSE` to match the repository license
 exactly, so the copyright and permission notice survives a standalone install.

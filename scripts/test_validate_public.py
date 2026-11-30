@@ -108,6 +108,17 @@ class MarkdownLinksTests(unittest.TestCase):
                 )
                 self.assertEqual(validator.markdown_links(text), ["actual.md"])
 
+    def test_comment_blocks_and_fences_do_not_open_inside_each_other(self) -> None:
+        text = (
+            '   <!-- [Hidden](hidden.md) --> [Still raw HTML](also-hidden.md)\n'
+            '<!--\n```markdown\n[Hidden](hidden.md)\n-->\n'
+            '[Actual](actual.md)\n'
+            '```markdown\n<!--\n```\n'
+            '[After fence](after.md)\n'
+            '<!-- unclosed\n[Hidden until EOF](hidden.md)\n'
+        )
+        self.assertEqual(validator.markdown_links(text), ["actual.md", "after.md"])
+
     def test_shorter_or_different_fence_does_not_end_example(self) -> None:
         text = (
             '````markdown\n```\n[Example](missing.md)\n~~~\n'
@@ -372,6 +383,28 @@ class LinkValidationTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "never linked directly"):
             validator.validate_reference_resources(self.root / "skills/example")
+
+    def test_commented_out_link_does_not_count_as_a_direct_reference(self) -> None:
+        body = (
+            '# Example\n<!-- [Guide](references/guide.md) -->\n'
+            '[Space](<references/with space.md>)\n'
+        )
+        self.skill_with_metadata(body)
+        skill_dir = self.root / "skills/example"
+        with self.assertRaisesRegex(ValueError, "never linked directly"):
+            validator.validate_reference_resources(skill_dir)
+        self.skill_with_metadata(body + '[Guide](references/guide.md)\n')
+        validator.validate_reference_resources(skill_dir)
+
+    def test_comment_block_heading_does_not_supply_or_renumber_anchors(self) -> None:
+        self.skill_with_metadata(
+            '<!--\n## Hidden\n## Details\n-->\n## Details\n'
+        )
+        validator.check_links(self.skill, "[Jump](#details)")
+        for fragment in ("hidden", "details-1"):
+            with self.subTest(fragment=fragment):
+                with self.assertRaisesRegex(ValueError, "incorrect anchor"):
+                    validator.check_links(self.skill, f"[Jump](#{fragment})")
 
     def test_reference_fragment_is_checked(self) -> None:
         guide = self.root / "skills/example/references/guide.md"

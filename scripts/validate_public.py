@@ -27,11 +27,16 @@ def markdown_body(path: Path, text: str) -> str:
     return "\n" * end + "\n".join(lines[end:])
 
 
-def unfenced_lines(text: str) -> list[tuple[int, str]]:
-    """Return numbered Markdown lines outside backtick and tilde fences."""
+def visible_block_lines(text: str) -> list[tuple[int, str]]:
+    """Return numbered lines outside supported code and HTML comment blocks."""
     result = []
     fence: tuple[str, int] | None = None
+    in_comment = False
     for number, line in enumerate(text.splitlines(), 1):
+        if fence is None and (in_comment or re.match(r"^ {0,3}<!--", line)):
+            # CommonMark HTML comment blocks consume the entire closing line.
+            in_comment = "-->" not in line
+            continue
         match = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
         if match:
             marker, tail = match.groups()
@@ -52,7 +57,7 @@ def markdown_headings(text: str) -> list[tuple[int, int, str, str]]:
     """Return ATX headings with GitHub-style, duplicate-aware fragment IDs."""
     result = []
     used: set[str] = set()
-    for number, line in unfenced_lines(text):
+    for number, line in visible_block_lines(text):
         match = re.match(r"^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$", line)
         if not match:
             continue
@@ -95,7 +100,7 @@ def markdown_links(text: str) -> list[str]:
         r'[ \t]*\)'
     )
     result = []
-    for _, line in unfenced_lines(text):
+    for _, line in visible_block_lines(text):
         position = 0
         while position < len(line):
             if line[position] == "\\":
