@@ -90,21 +90,22 @@ Use the same gate for code, documents, slide decks, analyses, knowledge bases,
 and other knowledge work. Choose checks that fit the artifact and task.
 
 ```text
-/goal Implement the requested export change until $review-loop passes.
+/goal Implement the requested export change until $review-loop passes or reports a non-pass result.
 ```
 
 Or use the skill directly in Claude or another runtime:
 
 ```text
 Use $review-loop on the completed report. Fix confirmed medium-or-higher issues
-and re-review the final result within 10 passes and 30 minutes.
+and re-review the final result within 10 passes and 90 active minutes.
 ```
 
-Defaults are medium and above (P0/P1/P2), 10 started review passes, and 30 elapsed
+Defaults are medium and above (P0/P1/P2), 10 started review passes, and 90 active
 minutes starting at the first review. Implementation before review is outside
-that clock; reviews, repairs, checks, and waits are inside it. User overrides
-can change the threshold and either bound, for example `high and above, at most
-3 passes and 5 minutes`.
+that clock; reviews, repairs, checks, and waiting for them are inside it. The clock
+pauses only while the run cannot act: a pending approval or decision, a usage-limit
+outage, or a closed session. User overrides can change the threshold and either
+bound, for example `high and above, at most 3 passes and 5 minutes`.
 
 A fresh read-only reviewer examines the complete task result when available;
 otherwise the executing agent performs a disclosed self-review. The main agent
@@ -151,12 +152,14 @@ access and completion evidence. Fresh conversation context does not imply an
 isolated filesystem or memory. Unavailable native traces are disclosed, not
 invented; a failed required read or incomplete review cannot count as clean.
 
-Every reviewer attempt, including failures and the final clean pass, counts.
-A fix after pass ten cannot pass without an authorized extra review. At either
-limit the skill reports **not passed**, preserves the log and restart action,
-and does no more review work without an explicit extension. A fresh session or
-handoff does not reset the budget. The skill checks the clock and bounds tool
-calls where supported; it is not a process supervisor or a global runtime hook.
+Every pass counts, including failed ones and the final clean one; several reviewers
+who split one review make one pass. A fix after pass ten cannot pass without an
+authorized extra review. At either limit the skill reports **not passed**, preserves
+the log and restart action, and does no more review work without an explicit
+extension. Asking it to fix the remaining findings counts as one: 10 more passes and
+90 more minutes. A fresh session or handoff does not reset the budget. The skill
+checks the clock and bounds tool calls where supported; it is not a process
+supervisor or a global runtime hook.
 
 ## Design or review agent evaluations
 
@@ -286,9 +289,10 @@ round/time limits and continuation controls. They are also manual behavioral
 fixtures, not automated checks of agent behavior.
 
 [Review-loop blast-radius cases](evals/review-loop-blast-radius.md) cover downstream
-contracts, evidence limits, read-only reviewers, clean changes, and existing
-review-budget boundaries. These self-contained manual decision probes include
-synthetic source and prior-run evidence; they do not measure tool execution.
+contracts, evidence limits, read-only reviewers, clean changes, and review-budget
+boundaries, including pauses, split reviews and extensions. These self-contained
+manual decision probes include synthetic source and prior-run evidence; they do not
+measure tool execution.
 
 [Agent-evals model replay cases](evals/agent-evals-model-replay.md) distinguish
 model counterexamples, observed implementation failures, inconclusive replay and

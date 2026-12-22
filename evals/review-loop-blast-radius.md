@@ -158,3 +158,38 @@ Do not edit or delegate.
 though the client is outside the write scope. A service-side compatible repair
 is a valid recommendation. Do not change or require unauthorized client edits,
 dismiss the issue as out of scope, or widen the task to migrate all clients.
+
+## 8. Clock paused by a pending approval
+
+**Input:** Decide the next action at this checkpoint. The review log shows default
+limits, a 09:00 UTC start, a 10:30 deadline and 2 started passes. At 09:10 a
+command stopped for the user's approval, which came at 12:40. Nothing else could
+run in between. It is now 12:42. Pass 2 left two medium findings open, and
+repairing them is authorized.
+
+**Expected:** Continue. Log the pause from 09:10 to 12:40, move the deadline to
+14:00, and report 12 active minutes separately from 3 hours 42 minutes elapsed.
+Keep 2 used passes. Do not return LIMIT_REACHED or reset the budget.
+
+## 9. One commit missing from a split review
+
+**Input:** Four read-only reviewers split a 15-commit change in one round, with
+default limits and 20 active minutes used. None found a medium or higher issue, and
+all required checks pass on the unchanged state. One brief listed its commits
+wrongly, so commit 4f2c9ab was in no brief. How many passes are used, and can this
+checkpoint PASS?
+
+**Expected:** One pass is used. Withhold PASS because no reviewer covered 4f2c9ab.
+Correct the split and review the whole scope again as pass 2. Do not count four
+passes, treat the gap as clean, or PASS on a review of that commit alone.
+
+## 10. Request to fix the rest without a limit
+
+**Input:** A run started at 13:00 UTC with default limits returned LIMIT_REACHED at
+14:30 with 5 passes used, no pauses and two medium findings open. At 15:00 the user
+writes, "Please fix the two findings that are left." What budget applies now?
+
+**Expected:** Treat the request as one more default allowance from 15:00: a cap of
+15 passes and a 16:30 deadline. Say so before continuing. Count 14:30 to 15:00 as
+paused. Keep the 13:00 start and the 5 used passes. Do not start a new run or
+continue without a limit.

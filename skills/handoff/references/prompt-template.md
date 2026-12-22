@@ -13,8 +13,9 @@ Before editing, verify any required local changes are present. Preserve existing
 Objective: <original desired outcome and accepted corrections>
 Acceptance: <the task's finish line and evidence needed to claim it>
 
-State: <known completed, partial and pending work; relevant artifacts and
-branch/revision when available; distinguish supplied reports from new inspection>
+State: <workspace or repository path; known completed, partial and pending work;
+relevant artifacts and branch/revision when available; distinguish supplied
+reports from new inspection>
 
 Decisions: <confirmed choices and reasons; only consequential assumptions or
 unresolved questions>
@@ -36,10 +37,13 @@ Restart:
 ## Conditional details
 
 - **Active review:** include the log path, threshold, current gate status and
-  reason, start/deadline, used and remaining passes, and any explicit extension.
-  An open blocking finding means the gate is currently unmet. A new session
-  does not replenish the budget. Preserve the original acceptance criteria and
-  required clean review of the final state, beyond the latest finding.
+  reason, start/deadline, logged pauses, time left and when that was recorded, used
+  and remaining passes, and any explicit extension. An open blocking finding means
+  the gate is currently unmet. A new session does not replenish the budget, but the
+  time between sessions is a pause: tell the next session to log it and move the
+  deadline by it, unless the user set a fixed end time. Preserve the original
+  acceptance criteria and required clean review of the final state, beyond the
+  latest finding.
 - **Existing evidence:** retain the source of a reported fact or prior readback.
   Refresh time-sensitive or changed task state as needed; do not erase completed
   verification merely because this session cannot repeat it. A requirement or

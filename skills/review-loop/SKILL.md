@@ -3,11 +3,12 @@ name: review-loop
 description: >-
   Review completed work, fix confirmed issues, and repeat until a severity-based
   completion gate passes or the review budget is exhausted. Use for iterative
-  self-review, a final quality gate, or a goal that must finish with no medium-or-
-  higher issues. Defaults to 10 review passes and 30 minutes, with user overrides.
-  Supports code, documents, slides, analyses, knowledge bases, and other knowledge
-  work; uses a fresh reviewer when available. Code reviews include blast-radius
-  checks of downstream effects and the assumptions that make a change safe.
+  self-review, a final quality gate, or a goal that must finish with no medium or
+  higher issues. Defaults to 10 review passes and 90 active minutes, with user
+  overrides. Supports code, documents, slides, analyses, knowledge bases, and other
+  knowledge work; uses a fresh reviewer when available. Code reviews include
+  blast-radius checks of downstream effects and the assumptions that make a change
+  safe.
 ---
 
 # Review Loop
@@ -22,16 +23,22 @@ the authorized work. Start the review clock only when the first review begins.
 For an already completed artifact, begin there. Read applicable instructions,
 the task's acceptance criteria, and the current artifact before fixing scope.
 
-Defaults: **medium and above**, **10 started review passes**, **30 elapsed
-minutes** from the first pass, including review, repairs, checks, and waits.
-Honor explicit user overrides and record them. Do not silently remove a bound;
-ambiguous overrides need clarification. The earlier limit stops review work.
+Defaults: **medium and above**, **10 started review passes**, **90 active
+minutes** from the first pass. Reviews, repairs, checks, and waiting for them all
+count. Pause the clock only while the run cannot act: a pending approval or
+decision, a usage-limit outage, or a closed session. Log each pause's start and
+end, and move the deadline by its length unless the user set a fixed end time. If
+a pause's start was not logged, use the last recorded activity. Honor explicit
+user overrides and record them. Do not silently remove a bound; ambiguous
+overrides need clarification. The earlier limit stops review work.
 
 Read [review-protocol.md](references/review-protocol.md) for severity definitions,
 the review log, reviewer instructions, budget handling, and result shape.
-Create a private, unique OS temporary directory and a Markdown review log, or
-use the user's requested path. Announce it. Preserve existing log state on
-resume; new turns, compaction, and handoffs do not reset the clock or counters.
+Keep a Markdown review log at the user's requested path. Otherwise create a
+private, unique directory for it in the project's git-ignored scratch folder, if it
+has one, or in the OS temporary directory, which may be cleared between sessions.
+Announce it. Preserve existing log state on resume; new turns, compaction, and
+handoffs do not reset the clock or counters.
 
 Fix the review scope to the whole requested result and its relevant context.
 For code, record the task baseline and include staged, unstaged, and relevant
@@ -74,6 +81,8 @@ a ledger cannot replace diff review or authorize a consequential choice.
    the artifacts and evidence; do not fork the author's conversation or feed
    it a defense of the implementation. The reviewer must not edit or delegate.
    If unavailable, perform an explicit self-review and disclose the fallback.
+   If several reviewers split the scope, check before launch that every changed
+   file, or every commit if they split by commit, is in at least one brief.
    Do not call an external model/provider without applicable authorization.
    Record requested reviewer mode separately from observed launch, access and
    completion evidence, following the review protocol. Do not infer isolation
@@ -96,7 +105,9 @@ a ledger cannot replace diff review or authorize a consequential choice.
    Reconciliation is not a review pass; recorded passes and elapsed time stay
    as they are.
 5. Fix confirmed findings at or above the threshold within the authorized
-   scope, then run appropriate verification. Report lower-severity suggestions
+   scope, then run appropriate verification. When a round repeats the last
+   round's kind of finding, fix the shared cause once, or remove the claim the
+   evidence cannot support, before another pass. Report lower-severity suggestions
    without default polishing loops. New product decisions or external actions
    still need the authorization required by the task; stop blocked work while
    completing independent authorized work within the budget.
@@ -127,9 +138,10 @@ the criterion must be recorded as a changed criterion, not success on the old on
 If either limit is reached without a pass, return **LIMIT_REACHED — not passed**
 with remaining findings, unverified repairs, and restart instructions. Do not
 automatically ask for an extension or restart the loop. Further review requires
-the user's explicit extension. If a missing permission, decision, or environment
-prevents progress, return **BLOCKED — not passed**. On a user stop, return
-**STOPPED — not passed** and preserve the checkpoint.
+the user's explicit extension; a request to fix the remaining findings counts as
+one. If a missing permission, decision, or environment prevents progress, return
+**BLOCKED — not passed**. On a user stop, return **STOPPED — not passed** and
+preserve the checkpoint.
 
 These are review results, not host goal lifecycle states. When running inside
 an existing `/goal`, do not create a nested goal, mark an unmet goal complete,
@@ -140,7 +152,8 @@ and honor that result without spending another review budget.
 Finish with the result, scope, threshold, actual time/passes used, findings,
 verification evidence, reviewer mode, log path, and next action. Calculate elapsed
 time from the recorded start to the current or reported completion time, including
-overruns; report it separately from the allowed duration. Even in a short result,
-retain supplied remaining time separately from an exhausted pass count.
+overruns, and active time by subtracting logged pauses; report both separately
+from the allowed duration. Even in a short result, retain supplied remaining time
+separately from an exhausted pass count.
 A pass states the review's scope and, for each cited check, what it exercised
 and what it left unexercised. It is not a claim that no defect or risk remains.

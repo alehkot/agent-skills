@@ -5,7 +5,6 @@ description: >-
   Use when handing off execution, transferring unfinished work, compacting task
   context for a restart, or preserving pitfalls and next actions before switching
   agents. Return the prompt in chat; save a Markdown copy when requested.
-  Identify which workspace and artifacts the receiving session needs.
 ---
 
 # Handoff

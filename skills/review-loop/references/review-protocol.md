@@ -35,9 +35,10 @@ Keep a compact current state plus an append-only record of passes and changes:
 Run: <stable local identifier>
 Scope: <full task, artifact paths, baseline/revision and acceptance criteria>
 Threshold: medium and above
-Limits: 10 started passes; 30 elapsed minutes
+Limits: 10 started passes; 90 active minutes
 Started: <timestamp with timezone, set immediately before first review>
-Deadline: <absolute timestamp, derived once from Started and the time allowance>
+Deadline: <absolute timestamp, Started plus the allowance; moved only by a logged pause or extension>
+Pauses: <start, end and cause of each, or none>
 Passes started: 0
 Status: ready | running | PASS | LIMIT_REACHED | BLOCKED | STOPPED
 Reviewer mode: observed fresh-context | self-review fallback | unknown, with reason
@@ -60,8 +61,10 @@ Verification: <check records or optional recipe path; state exercised and eviden
 ```
 
 Use actual clock readings, not an estimate of model tokens. Start time and pass
-count belong to the run, not the conversation. Record each attempted reviewer
-invocation before starting it; a timeout or fallback retry is another pass.
+count belong to the run, not the conversation. A pass is one review of the whole
+scope, by one reviewer or by several who split it. Record it before launch; it
+counts even if it times out. A retry or a partial review counts as another pass,
+and a partial review cannot support PASS.
 Only the orchestrator writes this log. Preserve prior evidence when correcting it.
 For code reviews, include relevant consumers, decisive assumptions, and confirmed,
 cleared, or unresolved consequences in the coverage and verification records.
@@ -75,11 +78,15 @@ at or after the deadline is too late to establish a within-budget pass.
 Retain late reviews and checks as dated evidence for a future authorized
 continuation; separate their findings from the missed-budget result.
 
-On explicit extension, retain Started and used passes. Translate "five more
-passes" into a new total cap of used passes plus five; "ten more minutes" into
-a deadline ten minutes from the actual extension time. A replacement total
-budget is measured from the original start. Record the user's wording and
-effective new deadline/cap; never reset historical usage. Recheck both limits.
+On explicit extension, retain Started and used passes, and log the wait since the
+stopped result as a pause. Translate "five more passes" into a new total cap of
+used passes plus five; "ten more minutes" into a deadline ten minutes from the
+actual extension time, without adding the wait again. A request to fix the
+remaining findings without a stated limit adds one default allowance, counted the
+same way: used passes plus ten, and 90 minutes from that request. Say so before
+continuing. A replacement total budget is measured from the original start. Record
+the user's wording and effective new deadline/cap; never reset historical usage.
+Recheck both limits.
 
 If an active log or its timing evidence is missing or corrupt, do not invent a
 fresh zero budget. Recover from reliable artifacts or return BLOCKED with the
@@ -111,12 +118,6 @@ metadata alone need not. If fresh context cannot be established, label that mode
 unknown or use the disclosed self-review fallback; never label it independent.
 Self-review must still cover the same scope and evidence within the same budget.
 
-Optional isolation tests belong in controlled runtime evaluations, not every
-review: place a harmless unique marker only in the parent, ask the fresh child
-whether it has that marker without sending its value, and retain the actual child
-result. A missing marker is a narrow observation, not proof against every form of
-context leakage. Such probes do not grant new tools, permissions or review time.
-
 ## Fresh reviewer prompt
 
 Supply real task data in this shape, without importing the author's rationale:
@@ -124,6 +125,7 @@ Supply real task data in this shape, without importing the author's rationale:
 ```text
 Review the complete task result against the supplied requirements and evidence.
 You are read-only: do not edit files, run modifying commands, or spawn agents.
+Do not load the review-loop skill; this brief and the references it names replace it.
 Read applicable instructions and enough source context to assess the whole scope.
 For knowledge work, check source grounding, reasoning, completeness, and fit for
 the intended audience and purpose. Inspect the actual rendered result for
@@ -137,6 +139,8 @@ Task and acceptance criteria: <user requirements and accepted decisions>
 Scope and baseline: <all relevant changes/artifacts, not only the last fix>
 Sources and checks: <paths and commands; verify their meaning and current results>
 Optional reconstruction lens: <skill-local reconstruction-review.md, when relevant>
+Optional decision lens: <skill-local decision-provenance.md, when the change fills
+gaps in the request>
 Code-impact guidance, when applicable: <skill-local blast-radius.md path>
 Verification records, if used: <planned vs executed checks, artifact identity,
 observations, retained evidence, and gaps; not just verdict labels>
@@ -166,7 +170,7 @@ skill's gate if equally complete, but never label it independent or fresh-contex
 Status: PASS | LIMIT_REACHED — not passed | BLOCKED — not passed | STOPPED — not passed
 Scope: <task and actual final artifact state covered>
 Threshold: <effective severity threshold>
-Budget: <started passes/cap, elapsed time, deadline, and explicit overrides>
+Budget: <started passes/cap, active and elapsed time, pauses, deadline, and overrides>
 Findings: <open blockers, closed issues with evidence, and lower-severity notes>
 Verification: <actual commands/source checks, outcomes and what each covered; missing evidence>
 Reviewer evidence: <requested and observed mode, actual access/completion, limits>
