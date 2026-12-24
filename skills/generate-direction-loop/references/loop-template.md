@@ -46,9 +46,9 @@ metadata:
 # <Loop name>
 
 This file is the owner's part. The loop does not edit it, and suggests changes to
-the owner instead. For a run, follow [RUN.md](RUN.md). The loop's own methods,
-checks and lessons are in [LOOP.md](LOOP.md), and its state is in
-[STATUS.md](STATUS.md).
+the owner instead. Follow [RUN.md](RUN.md) for every request, also for a report or a
+pause. The loop's own methods, checks and lessons are in [LOOP.md](LOOP.md), and its
+state is in [STATUS.md](STATUS.md).
 
 ## Goal
 
@@ -103,7 +103,8 @@ If it is unclear whether something is on this list, it is.
 - Trial: propose steps only, until the owner approves one (assumed)
 - Run size: one step the owner can review in 10 minutes (assumed)
 - Run limit: <time after which an unfinished run counts as cut off> (assumed)
-- Pivot when: 3 steps pass their checks but the next measure has not moved (assumed)
+- Pivot when: 3 steps in a row passed their checks, but the measure is no better than
+  before them (assumed)
 - Slow down when: 2 runs in a row find nothing useful; double the wait (assumed)
 
 ## Pause, resume and stop
@@ -155,8 +156,8 @@ loop's run log. At setup, write `#0` as the run number, so that the first run is
 Keep each line short. The details are in the memory and in the questions themselves.
 
 ```text
-State:      <trial, active, paused or stopped; for a pause: why, by whom, what ends it and when to check again>
-Goal:       <the goal in plain words> (<value now>, was <value before>)
+State:      <trial, active, stopped, or paused in the form that RUN.md gives>
+Goal:       <the goal in plain words> (<value now>, was <value at the run before>)
 Direction:  <the current direction>
 Last run:   #<number>, <date>. <what changed>, <check result>
 Next:       <the next step>, not before <time>

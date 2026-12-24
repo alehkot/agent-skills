@@ -89,6 +89,9 @@ format of every file except `RUN.md`.
    - A test entry can be written to the memory, read back, and undone the way
      **Undo** says. Skip the undo only where the owner accepted that there is none.
    - A test question reaches the owner, and the loop can read the reply.
+   - A run can open its sources, run its checks, save its files and publish. Nobody
+     can approve anything in a scheduled run, so test that one the way the scheduler
+     starts it.
 
    After that, make any agreed change to another loop or job. Doing it earlier would
    leave its old work to nobody.
