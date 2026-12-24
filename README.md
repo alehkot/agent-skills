@@ -1,8 +1,8 @@
 # Agent Skills
 
-Skills for briefing and delegating work, challenging ideas, handing off
-execution, reviewing completed work, and designing or auditing AI-agent
-evaluations. Each skill works alone in Codex, Claude, or another agent that
+Skills for briefing and delegating work, challenging ideas, setting up ongoing
+loops, handing off execution, reviewing completed work, and designing or auditing
+AI-agent evaluations. Each skill works alone in Codex, Claude, or another agent that
 reads Agent Skills.
 
 ## Skills
@@ -11,6 +11,7 @@ reads Agent Skills.
 | --- | --- |
 | `brief-and-dispatch` | A bounded initial execution brief with observable completion, verification, and non-overlapping ownership; dispatch only when requested. |
 | `challenge-me` | Persistent hard questions that expose assumptions and resolve ambiguities, with a working Markdown decision log. |
+| `generate-direction-loop` | A new skill for each ongoing loop: the same run steps and status page every time, with its own goal, checks, memory, pacing, and pause and stop conditions. |
 | `handoff` | A paste-ready execution prompt for a fresh agent, preserving compacted context, pitfalls, verification, and the restart point. |
 | `review-loop` | Review, repair, and re-review until no findings at the selected severity remain, within a bounded review budget. |
 | `agent-evals` | Design or review AI-agent evaluations using an evidence-based rubric for purpose, coverage, references, discrimination, realism, measurement integrity, and proportionality. |
@@ -62,6 +63,40 @@ unique directory with the OS temporary-directory facility, such as `mktemp -d`,
 and keeps the log there as `decisions.md`. Ordinary repositories do not get
 permanent scratch documentation by default. If writes are unavailable, the
 conversation holds the log and the persistence limitation is disclosed.
+
+## Set up an ongoing loop
+
+```text
+Use $generate-direction-loop to create a loop that keeps our setup guide accurate
+for new contributors.
+```
+
+This creates a new skill for the loop. It reads the project, drafts the loop, and
+asks you once about what it cannot work out. You always have to explain how the
+loop should reach you, because there is no default. You also choose its memory,
+such as one file, an Obsidian vault or SQLite. The skill recommends one and checks
+that no other loop writes to it. If the loop would write anywhere without version
+history or a backup, you have to fix that or say that you accept the risk.
+
+Every loop follows the same [run steps](skills/generate-direction-loop/references/run-steps.md)
+and shows the same [status page](skills/generate-direction-loop/references/loop-template.md#statusmd-the-status-page).
+Your part of a loop (goal, limits, contact, and pause and stop conditions) is kept
+apart from its own part (methods, checks and lessons), and it asks before changing
+yours. When the same kind of mistake happens twice, it adds an earlier check, such
+as a linter rule or a hook, instead of another note.
+
+Start a run by naming the loop:
+
+```text
+Use $setup-guide-loop to do one run.
+```
+
+Generated loops live in a private repository of yours and work without this skill.
+They use `brief-and-dispatch`, `review-loop` and `handoff` when available. A new
+loop only proposes steps until you approve one, and runs are scheduled only when
+you ask. A commit hook stops a loop from changing your part or the shared run
+steps by mistake. The other rules are instructions to the agent, not enforced
+limits.
 
 ## Hand off execution
 
