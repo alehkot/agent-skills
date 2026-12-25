@@ -103,6 +103,7 @@ If it is unclear whether something is on this list, it is.
 - Trial: propose steps only, until the owner approves one (assumed)
 - Run size: one step the owner can review in 10 minutes (assumed)
 - Run limit: <time after which an unfinished run counts as cut off> (assumed)
+- Review: `review-loop` on every step, at most 3 passes in each run (assumed)
 - Pivot when: 3 steps in a row passed their checks, but the measure is no better than
   before them (assumed)
 - Slow down when: 2 runs in a row find nothing useful; double the wait (assumed)
@@ -146,7 +147,8 @@ check needs the owner's OK.
 
 ## Lessons
 
-- <kind of mistake>: <what to do instead> (run <number>)
+- <what happened>: <what to do until it is fixed>. See it: <command or place>. Cost:
+  <time, retries or damage>. (run <number>)
 ```
 
 ## STATUS.md: the status page

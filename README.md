@@ -82,8 +82,13 @@ Every loop follows the same [run steps](skills/generate-direction-loop/reference
 and shows the same [status page](skills/generate-direction-loop/references/loop-template.md#statusmd-the-status-page).
 Your part of a loop (goal, limits, contact, and pause and stop conditions) is kept
 apart from its own part (methods, checks and lessons), and it asks before changing
-yours. When the same kind of mistake happens twice, it adds an earlier check, such
-as a linter rule or a hook, instead of another note.
+yours.
+
+Each run reviews its own step with `review-loop` before it publishes it. Then it
+looks back and complains: it notes at most two problems that slowed it down or were
+found late, and what they cost. It does not fix them at once. When a problem comes
+back, the next run fixes its cause, for example with an earlier check such as a
+linter rule or a hook.
 
 Start a run by naming the loop:
 

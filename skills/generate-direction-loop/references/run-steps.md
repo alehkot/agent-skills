@@ -4,6 +4,16 @@ Every loop has an identical copy of this file, named `RUN.md`, and never edits i
 own way of working goes in `LOOP.md`. One trigger is one run. If asked only to pause,
 resume, stop, report or add a rule, do that and commit. A report is the status page.
 
+## Contents
+
+- [1. Check whether to run](#1-check-whether-to-run)
+- [2. Measure the goal](#2-measure-the-goal)
+- [3. Choose one thing](#3-choose-one-thing)
+- [4. Act, check and review](#4-act-check-and-review)
+- [5. Look back](#5-look-back)
+- [6. Record and report](#6-record-and-report)
+- [Ask, pause, resume and stop](#ask-pause-resume-and-stop)
+
 ## 1. Check whether to run
 
 Go to the loops' repository, and pull if it has a remote. Edit its files there: agents
@@ -25,10 +35,11 @@ Otherwise add `running since <time>` to the state in `STATUS.md`.
 
 Read the last runs with `git log -p -6 -- STATUS.md` and compare today's value with
 theirs. Before you pick a step, check the pivot, slow down, pause and stop rules in
-`SKILL.md` against these runs, not from memory. When an AI judges the result, use the
-model and prompt named in `LOOP.md`, and count a small gain only if a second reading
-agrees. If the owner's experience contradicts the measure, look into the measure first.
-After a pause, check which open items in memory are still true.
+`SKILL.md` against these runs, not from memory. For the pivot rule, leave out runs that
+only fixed a problem from **Lessons**. When an AI judges the result, use the model and
+prompt named in `LOOP.md`, and count a small gain only if a second reading agrees. If the
+owner's experience contradicts the measure, look into the measure first. After a pause,
+check which open items in memory are still true.
 
 ## 3. Choose one thing
 
@@ -43,7 +54,7 @@ Take the first that fits:
 - **Ask the owner** if the best move is under **Ask first** in `SKILL.md`.
 - **Do nothing** if nothing is worth doing. That is a normal run.
 
-## 4. Act and check
+## 4. Act, check and review
 
 Start from the latest version of the work, and stay within the focus and run size in
 `SKILL.md`. Before saving or publishing, look again for changes and owner replies.
@@ -52,19 +63,38 @@ Keep work that is not ready to publish on its own branch.
 In a trial, propose the step instead of doing it. The state stays `trial` until the
 owner approves one. Then do that step and set the state to `active`.
 
-Before you publish a step that could lose data or break something, run the skill
-`review-loop` if it is available. Use `brief-and-dispatch` to give work to other agents.
+If the next step is to fix a problem from **Lessons**, fix its cause once for every line
+that shares it. Repair what is broken, and catch a mistake at the earliest place that can:
+a linter rule while editing, a hook before a commit, or a script during the run, not more
+of the checks that missed it. Show that it works, then delete those lines. If it can
+block others, ask first and run it only in this loop until then.
 
 Run every check in `LOOP.md` that covers the step. If one fails, fix or undo the
 step in this run. Never loosen or skip a check to make a step pass.
 
-## 5. Learn
+When the checks pass, review the step before you publish it, also a small one: run the
+skill `review-loop` with at most 3 passes, unless **Pacing** in `SKILL.md` says otherwise.
+A step that could lose data or break something gets the skill's own limits instead. If
+you do not have the skill, read the whole change again as if someone else had made it.
+Use `brief-and-dispatch` to give work to other agents.
 
-- **A new kind of mistake:** add one line to **Lessons** in `LOOP.md`.
-- **The same kind of mistake again,** even with different details: the note was not
-  enough. Add a check that catches it earlier, such as a linter rule, a hook or a
-  script, not more of the checks that missed it. Show that it works, then delete
-  the note. If it can block others, ask first and run it only in this loop until then.
+## 5. Look back
+
+Complain about this run, also if it changed nothing. What slowed you down, broke or was
+found late? It can be a flaky check, a broken script, an outdated page, or a mistake that
+only the review or the owner found. Complain about the setup, not about yourself: what
+should have caught the mistake earlier?
+
+Note the two worst at most, and only what cost a retry, real time or damage in this run.
+One extra command is not worth a note, and none is a normal answer. Do not fix the cause
+now.
+
+- **A new problem:** add one short line to **Lessons** in `LOOP.md`: what happened, what
+  to do until it is fixed, how to see it again, what it cost, and the run.
+- **The same kind of problem again,** even with different details, or one that stopped
+  this run: add this run and its cost to its line, and make the fix of its cause the next
+  step. If this run was such a fix, the goal goes first. If the cause is outside the
+  focus, ask the owner instead, and say what it has cost so far.
 - **A new rule from the owner:** add a check for it if a script can find mistakes.
 - **A better way to work:** update **How it works** in `LOOP.md`.
 - **A problem in `SKILL.md`:** suggest a change. After a yes, commit with `OWNER_OK=1`.
@@ -81,11 +111,11 @@ Put each thing in one place, and replace old text instead of adding to it:
   run may start. Keep the seven lines, each one short, and number every run.
 
 Check the size with the command in `SKILL.md`. If it is over the limit, remove old
-detail but keep the owner's decisions. Never store a password, key or other secret:
-write down where it is kept.
+detail, such as lessons from a single old run, but keep the owner's decisions. Never
+store a password, key or other secret: write down where it is kept.
 
-Commit only this loop's folder, and push if the repository has a remote. End your
-message with the status page, copied as it is.
+Commit only this loop's folder, and push if the repository has a remote. Always end your
+message with the whole status page, copied as it is.
 
 ## Ask, pause, resume and stop
 
