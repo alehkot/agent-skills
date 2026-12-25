@@ -1,8 +1,23 @@
 # Run steps
 
 Every loop has an identical copy of this file, named `RUN.md`, and never edits it. Its
-own way of working goes in `LOOP.md`. One trigger is one run. If asked only to pause,
-resume, stop, report or add a rule, do that and commit. A report is the status page.
+own way of working goes in `LOOP.md`. Each work trigger starts at most one run.
+
+These run steps govern saving loop state, including after an upgrade. Even
+if an older `LOOP.md` says to commit each change, collect all loop-folder edits
+after claiming, including lessons, for the single result commit in step 6.
+
+Before **any** action, including checks, delegation and publication, apply **Focus**
+and **Ask first** in `SKILL.md`. If approval is required, ask through the agreed
+route and withhold that action until the owner approves it. Check again if the
+action changes. A schedule, an assumption or approval of another step cannot grant
+permission.
+
+Before reading, copying or backing up memory, check the current contents for
+secrets without exposing values. Use a local check that reports locations only
+or a verified secret-free view. If unsafe or uncertain, leave memory untouched,
+hold the work and notify the owner without values. If already claimed, save
+only the blocked status and release the claim under step 6.
 
 ## Contents
 
@@ -12,32 +27,71 @@ resume, stop, report or add a rule, do that and commit. A report is the status p
 - [4. Act, check and review](#4-act-check-and-review)
 - [5. Look back](#5-look-back)
 - [6. Record and report](#6-record-and-report)
+- [Saving state](#saving-state)
 - [Ask, pause, resume and stop](#ask-pause-resume-and-stop)
 
 ## 1. Check whether to run
 
-Go to the loops' repository, and pull if it has a remote. Edit its files there: agents
-can be refused when they edit through a link. Read `SKILL.md`, `STATUS.md`, `LOOP.md`
-and the memory that is read on every run. Look for new replies from the owner. If a
-file is missing or unreadable, tell the owner and end. Do not rebuild it from guesses.
+For a report only, use **Loop state** in `SKILL.md`. Read the approved local
+checkout's status page or, for shared state, the page at the verified current
+tip of the approved private branch. Do not claim a run, change the checkout or
+rely on a cached copy. Return the page unchanged. If you cannot verify it,
+report that current status is unavailable. End there.
 
-End without other work if:
+Work in the loop's real folder in the private repository. Read `SKILL.md` and
+follow [Saving state](#saving-state) to lock and refresh the checkout. Reread
+`SKILL.md` and `STATUS.md`. Check for owner replies, including answers that
+could end a pause. If required files are missing or unreadable, tell the owner
+and end. Do not rebuild them from guesses.
+
+For a busy lock or another run's claim, check the evidence before proceeding.
+A timeout never proves a run stopped. Never repeat an operation with an
+unknown outcome.
+
+- **Active or uncertain.** Leave files and claims untouched. Relay an owner
+  stop or pause through the agreed route if possible. Report it as pending
+  until confirmed. Tell the owner about any uncertainty and end without work.
+- **Verified abandoned.** Only a single coordinated maintainer may recover.
+  Verify the runner and workers have stopped and reconcile unfinished work and
+  external effects. Recheck the exact abandoned lock ID before removing it.
+  Hold your own exclusive lock and refresh under **Saving state**. Recheck the
+  exact abandoned claim ID before clearing just that claim in a separate
+  verified state commit without advancing the run number. Stop on any mismatch
+  or uncertainty. This trigger may then continue under the lock. Refresh and
+  recheck the state and owner replies, then follow the normal eligibility and
+  fresh claim steps below before doing any work, including repairs.
+
+For a work trigger, end without other work if:
 
 - The loop is stopped, or it is paused and not due to resume.
-- Another run is in progress and within the run limit. If it is past the limit, it
-  was cut off: check what it left behind, then continue.
 - `STATUS.md` says "not before" a later time, and a schedule, not the owner, started
   this run. Go on anyway if what a pause waited for has happened.
 
-Otherwise add `running since <time>` to the state in `STATUS.md`.
+Otherwise append `running since <time> by <unique run ID>` to the State line.
+Commit only that claim, preserving the last completed run. For shared state,
+publish it and verify it on the approved branch **before** doing work. If a
+competing claim wins or the result is uncertain, stop and follow the recovery
+instructions in **Saving state**. Only the confirmed holder may act.
+For a pause, resume, stop or rule request, do just that and save the
+result without advancing the run number. Honor the run limit through review and
+leave time to save progress. After claiming, always finish through step 6.
 
 ## 2. Measure the goal
 
-Read the last runs with `git log -p -6 -- STATUS.md` and compare today's value with
-theirs. Before you pick a step, check the pivot, slow down, pause and stop rules in
-`SKILL.md` against these runs, not from memory. For the pivot rule, leave out runs that
-only fixed a problem from **Lessons**. When an AI judges the result, use the model and
-prompt named in `LOOP.md`, and count a small gain only if a second reading agrees. If the
+Read `LOOP.md` and the required memory. Measure the goal and compare it with
+prior runs. From this loop's folder, use `git log -p -- STATUS.md`. Trace the
+surviving **Last run** sequence backward from the current result. Skip claims,
+administrative edits, undos and the results they reversed. If a number was
+reused, count only the surviving run. Treat ambiguity as missing history. Read
+back far enough for each pivot, slow down, pause and stop rule, including the
+value before a streak and dated measurements across the full required period.
+Exclude **Lessons**-only repairs from the pivot count. Distinguish the start at
+`#0` from missing history. If evidence is incomplete, check the original source
+or recover the history. Leave unresolved decisions pending and report the gap.
+Apply these rules before choosing a step.
+
+When an AI judges the result, use the model and prompt named in `LOOP.md`,
+and count a small gain only if a second reading agrees. If the
 owner's experience contradicts the measure, look into the measure first. After a pause,
 check which open items in memory are still true.
 
@@ -51,17 +105,21 @@ Take the first that fits:
 - **Take the next step** if the current direction still makes sense.
 - **Look for directions** if no steps are left or the goal has stopped moving. Use the
   goal's data, recent changes, owner messages and saved references. Keep the best 5.
-- **Ask the owner** if the best move is under **Ask first** in `SKILL.md`.
 - **Do nothing** if nothing is worth doing. That is a normal run.
 
 ## 4. Act, check and review
 
 Start from the latest version of the work, and stay within the focus and run size in
-`SKILL.md`. Before saving or publishing, look again for changes and owner replies.
+`SKILL.md`. Before saving or publishing, check for changes and honor new owner
+instructions. For project pushes too, verify the destination, branch and every
+outgoing commit. Never include unrelated work.
 Keep work that is not ready to publish on its own branch.
 
-In a trial, propose the step instead of doing it. The state stays `trial` until the
-owner approves one. Then do that step and set the state to `active`.
+In a trial, propose the step instead of doing it until the owner approves it.
+For a takeover under **Shares with**, proposals are fine, but do not act on that
+duty until the agreed transfer is verified and no old run still covers it. If
+either condition is pending, go to step 5 and record it. After doing the approved trial
+step, set the state to `active`.
 
 If the next step is to fix a problem from **Lessons**, fix its cause once for every line
 that shares it. Repair what is broken, and catch a mistake at the earliest place that can:
@@ -76,7 +134,7 @@ When the checks pass, review the step before you publish it, also a small one: r
 skill `review-loop` with at most 3 passes, unless **Pacing** in `SKILL.md` says otherwise.
 A step that could lose data or break something gets the skill's own limits instead. If
 you do not have the skill, read the whole change again as if someone else had made it.
-Use `brief-and-dispatch` to give work to other agents.
+Publish only after a clean review. Use `brief-and-dispatch` to give work to other agents.
 
 ## 5. Look back
 
@@ -97,7 +155,8 @@ now.
   focus, ask the owner instead, and say what it has cost so far.
 - **A new rule from the owner:** add a check for it if a script can find mistakes.
 - **A better way to work:** update **How it works** in `LOOP.md`.
-- **A problem in `SKILL.md`:** suggest a change. After a yes, commit with `OWNER_OK=1`.
+- **A problem in `SKILL.md`:** suggest a change. Only after a yes, include the
+  approved edit when saving the result with `OWNER_OK=1`.
 
 ## 6. Record and report
 
@@ -114,8 +173,64 @@ Check the size with the command in `SKILL.md`. If it is over the limit, remove o
 detail, such as lessons from a single old run, but keep the owner's decisions. Never
 store a password, key or other secret: write down where it is kept.
 
-Commit only this loop's folder, and push if the repository has a remote. Always end your
-message with the whole status page, copied as it is.
+Once all workers stop, commit all intended loop-folder edits and the removal
+of your claim together. Keep project commits separate.
+If another loop advanced the shared branch, verify your claim and that your
+loop and inputs are unchanged. Only then reapply just the result to the new tip
+and retry the save once. On failure, preserve unpublished work and report what
+remains unsaved. Never rerun a step to retry a save.
+Always end your message with the whole status page, copied as it is.
+
+## Saving state
+
+Use the **Loop state** location the owner approved in **Focus**. With local
+state use only that checkout and branch and never push. With shared state all
+runners must use the same private repository and branch. If the location is
+missing, ambiguous or changed, stop and ask. Never fall back to local work.
+
+Before setup, upgrades or runs, verify that all writers sharing this checkout
+or branch honor the same lock, claim and publication rules. An older loop
+that pushes whenever a remote exists can publish another loop's local commits.
+If incompatible writers can still act, or you cannot tell, stop before writing.
+Ask the owner to isolate the loop in a separate clone and branch or coordinate
+an upgrade. Never share local-only history with a writer that may push it.
+
+1. Before changing a checkout, take an exclusive lock with
+   `mkdir "$(git rev-parse --git-common-dir)/direction-loop.lock"`. On contention
+   follow step 1 of **Check whether to run**, including owner controls. Stop on
+   any other error. Record your unique ID inside. Release only your own lock
+   on exit, after all writers stop. Leave unrelated edits and staged files untouched.
+2. Require the expected branch and a clean checkout. For shared state verify
+   the actual fetch and push destinations, fetch the approved branch and
+   fast-forward only. Stop on local-only commits, divergence or failed sync.
+   Only the verified recovery in step 1 may clear another run's claim.
+   Recheck yours at the approved location before publishing work and saving
+   the result.
+3. Inspect each commit, including the claim. Include only intended changes in
+   this loop's folder. Only first-time setup may instead commit the approved
+   `.githooks/pre-commit` alone. For shared state, the sole outgoing commit must have
+   exactly one parent, the verified current branch tip. Check this **before**
+   pushing, even if the final diff looks right. Otherwise keep the work local
+   and report the blocker.
+4. For shared state, set `url` to the single approved destination, `ref` to
+   the full `refs/heads/...` name, `id` to the checked commit ID and `base`
+   to the remote tip ID. Use full IDs. Require the parent to match both
+   locally and at the remote when the push lands.
+
+   ```sh
+   test "$(git rev-list --parents -n 1 "$id")" = "$id $base" &&
+     git push --no-follow-tags --recurse-submodules=no \
+       --force-with-lease="$ref:$base" "$url" "$id:$ref"
+   ```
+
+   Verify the remote result. Never overwrite history or bypass a rejection.
+
+If a claim push fails, report the local commit and affected checkout. Preserve
+both. Check the shared history for that exact claim. If it landed or the outcome
+is unknown, reconcile it under step 1 before any new attempt. If it definitely
+lost, retire the divergent checkout from service. For future triggers use a
+clean clone of the approved branch with the hook and runner links verified.
+Never retry the work as part of recovery.
 
 ## Ask, pause, resume and stop
 

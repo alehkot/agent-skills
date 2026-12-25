@@ -72,9 +72,10 @@ for new contributors.
 This creates a new skill for the loop. It reads the project, drafts the loop, and
 asks you once about what it cannot work out. You always have to explain how the
 loop should reach you, because there is no default. You also choose its memory,
-such as one file, an Obsidian vault or SQLite. The skill recommends one and checks
-that no other loop writes to it. If the loop would write anywhere without version
-history or a backup, you have to fix that or say that you accept the risk.
+such as one file, an Obsidian vault or SQLite. The skill checks that the memory
+contains no secrets and no other loop writes to it. If the loop would write
+anywhere without version history or a backup, you have to fix that or say that
+you accept the risk.
 
 Every loop follows the same [run steps](skills/generate-direction-loop/references/run-steps.md)
 and shows the same [status page](skills/generate-direction-loop/references/loop-template.md#statusmd-the-status-page).
@@ -95,11 +96,18 @@ Use $setup-guide-loop to do one run.
 ```
 
 Generated loops live in a private repository of yours and work without this skill.
-They use `brief-and-dispatch`, `review-loop` and `handoff` when available. A new
-loop only proposes steps until you approve one, and runs are scheduled only when
-you ask. A commit hook stops a loop from changing your part or the shared run
-steps by mistake. The other rules are instructions to the agent, not enforced
-limits.
+By default a new loop proposes steps until you approve one. Schedules are opt-in.
+If the loop takes over an existing job, that job keeps covering the work until
+the loop can act, unless you explicitly accept a gap.
+
+You choose one checkout for local runs or one private Git branch for shared
+runs. Local runs never push loop state. Shared runners must first publish a
+unique claim on that branch. Each state push is limited to one checked commit.
+A commit hook guards your instructions and the shared run steps
+against accidental edits. Agents must follow the protocol for these safeguards
+to work. Existing loops keep their copy of `RUN.md` until you request an update.
+Use a separate clone and branch if older loops would push local-only state or
+ignore the checkout lock.
 
 ## Make an explainer
 

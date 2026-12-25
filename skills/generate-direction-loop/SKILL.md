@@ -16,6 +16,12 @@ description: >-
 Create one skill for each loop, so any agent can run it and all loops behave
 alike. A generated loop works without this skill installed.
 
+Before reading, copying or backing up any memory, including a predecessor's
+notes and existing memory on updates, verify it is free of secrets without
+printing values. Use a local check that reports findings by location only or
+a verified view that excludes secrets. If unsafe or uncertain, leave it alone
+and ask for a clean source. Apply this rule during tests and migration too.
+
 A loop picks its own next step toward a goal. A task with a clear finish needs no
 loop, and a routine that repeats the same steps is an ordinary skill. If the
 request is one of those, say so and stop.
@@ -41,8 +47,10 @@ format of every file except `RUN.md`.
    none, propose a location in step 5. Never use this skill's own repository or a
    public one.
 2. **Look before asking.** Read the project or notes, their instructions and their
-   existing checks. Read the `SKILL.md` of every other loop, and look for other
-   scheduled jobs that work on the same thing. If this loop replaces an older one,
+   existing checks. Read the `SKILL.md` and `RUN.md` of every other loop. Identify
+   all writers to the proposed checkout or branch, including scheduled jobs.
+   Check compatibility under **Saving state** before reusing either. Also look
+   for jobs that work on the same thing. If this loop replaces an older one,
    carry over its decisions and lessons, and ask before turning the old one off.
 3. **Draft the owner's part.** Fill in what you found, and mark each value you
    chose for the owner as `(assumed)`, also the measure and the target. If another
@@ -51,7 +59,8 @@ format of every file except `RUN.md`.
    generated loop, otherwise its instructions. Propose runs no more often than the
    measure or its sources change. For every place the loop will write to, including
    its memory, look for version history or a backup and fill in **Undo**. Never
-   assume there is one.
+   assume there is one. Undo a run's claim and result together. Reverting just
+   the result would restore a stale claim. Preserve intervening work.
 4. **Prove the checks.** Measure the goal now, for the baseline. For each likely
    mistake, find the earliest place to catch it: while editing (a linter or type
    check), before a commit (a hook), during the run (a script), and only then in CI
@@ -74,14 +83,24 @@ format of every file except `RUN.md`.
      fix or say that they accept the risk. A general OK to the draft is neither, and
      setup does not finish until they choose.
    - **What starts a run.** The owner by hand, or a schedule, and at what time.
-   - **Where loops live,** if they have no home yet.
+   - **Where loops live and save state.** Confirm one local checkout and branch,
+     or one private Git URL and existing branch shared by every runner. Record this
+     in **Focus**. A configured remote alone gives no permission to push.
+     If other writers are incompatible, agree on a separate clone and branch
+     for this loop or coordinate their upgrade with the owner. Never silently
+     change another loop or copy local-only history into a shared branch.
    - **Assumed values that would change what the loop does,** the measure first.
      Values without an answer stay `(assumed)`. Silence is not agreement.
 6. **Write the files** once the owner agrees. Set up the loops' home if it is new.
-   Fill in the template, copy [run-steps.md](references/run-steps.md) unchanged to
-   `RUN.md`, and commit with `OWNER_OK=1`, which the hook needs for the owner's
-   part. Link the folder into the skills folders last, because a linked skill is
-   live at once.
+   Follow **Saving state** in [run-steps.md](references/run-steps.md) before
+   editing the checkout and when saving, including during updates. With owner
+   approval, install the shared hook once as described in the template. Never
+   edit a loop with an outstanding claim.
+   For a replacement, put the old job, duty and agreed transfer in **Shares with**.
+   Keep that duty with the old job until step 8.
+   Fill in the template, copy the run steps unchanged to `RUN.md` and commit
+   with `OWNER_OK=1`, which the hook needs for the owner's part. Link the folder
+   only when ready for testing.
 7. **Test the loop.** Confirm each of these, and report any that you could not:
    - `RUN.md` is identical to `run-steps.md`, and no `<placeholder>` from the template
      is left in the other files.
@@ -89,17 +108,25 @@ format of every file except `RUN.md`.
    - A test entry can be written to the memory, read back, and undone the way
      **Undo** says. Skip the undo only where the owner accepted that there is none.
    - A test question reaches the owner, and the loop can read the reply.
-   - A run can open its sources, run its checks, save its files and publish. Nobody
-     can approve anything in a scheduled run, so test that one the way the scheduler
-     starts it.
+   - Using reversible test data, a runner can claim a run, exclude a second runner,
+     open sources, run checks, save and release the claim. Test publication only
+     where allowed. Test scheduled access as the scheduler, without interactive
+     approvals. Leave the real loop at run #0.
+8. **Arrange the start and report.** Setup starts no run. After the tests pass,
+   install and verify a schedule only if requested, using the runtime's scheduler.
+   Its prompt names the loop's skill and says a schedule started the run. Keep all
+   other rules in the loop.
 
-   After that, make any agreed change to another loop or job. Doing it earlier would
-   leave its old work to nobody.
-8. **Report** the folder, the assumed values, and how to start, pause and stop the
-   loop. Creating a loop does not start it. Add a schedule only when the owner
-   asks, using the runtime's own scheduler. Its prompt names the loop's skill and says
-   that a schedule started the run, so the loop does not take it for the owner. Put
-   nothing else in it, because rules copied into a prompt go out of date.
+   Keep each duty with the old job until the replacement can perform it at the
+   next agreed time. Verify the trigger, successful tests, required access and
+   permissions (including any required publication), and absence of a blocking
+   pause or claim. Require first-step approval or an explicit trial waiver too.
+   Only then make the agreed switch and verify both jobs' responsibilities.
+   Leave other duties intact. An earlier gap requires explicit owner acceptance
+   of that gap. That acceptance grants no permission to act.
+   For a pending transfer, report who still covers the duty, what blocks the
+   change or schedule and how to finish it.
+   Report the folder, assumptions and how to start, pause and stop the loop.
 
 ## Choose the memory
 
@@ -122,18 +149,29 @@ Any other store can work. Test the choice, whatever it is:
 5. The owner can read the direction and their own decisions in it.
 6. It holds no passwords, keys or other secrets, only where they are kept.
 
-Do not accept a choice that fails 1 or 2. Explain what would fix it. If it fails 3,
-the owner has to fix that or accept the risk, as in step 5. For the others, warn
-the owner and record their choice.
+Reject a choice that fails 1, 2 or 6. If 3 fails, the owner
+has to fix that or accept the risk, as in step 5. For 4 or 5, warn the owner and
+record their choice.
 
 ## Change or update a loop
+
+Coordinate with all writers as in steps 2 and 5. Wait for outstanding runs
+to finish. Confirm any missing state location. Use **Saving state** in the
+new run steps. For a coordinated upgrade, keep incompatible writers off the
+checkout and branch until all are ready. Verify each runner's links, state
+location and hook before restarting it.
 
 - **The owner changes their part,** such as the goal, limits, contact or memory:
   show the new text, edit `SKILL.md` once they agree, and commit with
   `OWNER_OK=1`. Remove what no longer applies from the other files and the
   schedule. A new goal needs a new baseline and its checks proved again. A new
-  memory replaces the old one, so move over what still matters. Any new place the
-  loop writes to needs an undo or the owner's acceptance, as in step 5.
-- **This skill has newer run steps:** update a loop only when the owner asks. Show
-  how `run-steps.md` differs from the loop's `RUN.md`, then replace that file. Do
-  not touch `LOOP.md`, `STATUS.md` or the memory.
+  memory must pass the same selection checks before moving what still matters.
+  Any new place the loop writes to needs an undo or the owner's acceptance,
+  as in step 5.
+- **This skill has newer run steps:** update a loop only when the owner asks.
+  Show the differences in `RUN.md`. Check **Focus** and **Undo** for compatibility.
+  Add the approved state location if missing. Undo new results with their claims
+  as in step 3 and keep the old procedure for runs without claims. Test both on
+  disposable data. Get approval for all required edits before switching. Commit
+  the exact new `RUN.md` and any approved `SKILL.md` changes together with
+  `OWNER_OK=1`. Leave `LOOP.md`, `STATUS.md` and memory untouched.

@@ -14,9 +14,12 @@ the owner agrees to a value.
 
 ## The loops' home
 
-Set this up once, after the owner agrees to the location. Create a private Git
-repository with one folder per loop. Save this as `.githooks/pre-commit`, make it
-executable, and run `git config core.hooksPath .githooks`:
+Use one private Git repository with one folder per loop. On first setup,
+commit only the executable `.githooks/pre-commit` below, separately, with
+the owner's approval. This is the sole exception to the folder rule in
+**Saving state**. Apply the same lock and push checks. Activate it in each
+runner's clone with `git config --local core.hooksPath .githooks`. Preserve
+existing hooks and resolve any conflict with the owner first.
 
 ```sh
 #!/bin/sh
@@ -63,8 +66,10 @@ state is in [STATUS.md](STATUS.md).
 - Not in scope: <what it leaves alone>
 - May change: <files, repositories, notes or accounts, and where it may add checks>
 - May publish to: <places, or "Nowhere">
+- Loop state: <one approved local checkout and branch, or one approved private
+  Git URL without credentials and branch for all runners>
 - Shares with: <other loops or jobs on the same thing and what they look after, or
-  "None">
+  "None". For a takeover, include the duty, agreed switch and how to verify it>
 
 ## Undo
 
@@ -102,7 +107,7 @@ If it is unclear whether something is on this list, it is.
 - Starts: <what starts a run, and how often>
 - Trial: propose steps only, until the owner approves one (assumed)
 - Run size: one step the owner can review in 10 minutes (assumed)
-- Run limit: <time after which an unfinished run counts as cut off> (assumed)
+- Run limit: <when to stop work and save progress, including review time> (assumed)
 - Review: `review-loop` on every step, at most 3 passes in each run (assumed)
 - Pivot when: 3 steps in a row passed their checks, but the measure is no better than
   before them (assumed)
@@ -132,8 +137,8 @@ If it is unclear whether something is on this list, it is.
 ```markdown
 # <Loop name>: the loop's part
 
-The loop edits this file by itself and commits each change. Loosening or removing a
-check needs the owner's OK.
+The loop edits this file and saves it with the run result. Loosening or removing
+a check needs the owner's OK.
 
 ## How it works
 
@@ -153,8 +158,9 @@ check needs the owner's OK.
 
 ## STATUS.md: the status page
 
-Use this format whatever the memory is. The commit history of this file is the
-loop's run log. At setup, write `#0` as the run number, so that the first run is #1.
+Use this format whatever the memory is. Each completed run advances the number
+once. Start at `#0` in `trial` unless the owner waived it. A claim changes only
+the State line and keeps the preceding run number.
 Keep each line short. The details are in the memory and in the questions themselves.
 
 ```text
