@@ -816,17 +816,17 @@ class BundleIntegrationTests(unittest.TestCase):
         result = self.validate()
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_behavioral_fixtures_must_be_in_tracked_bundle(self) -> None:
-        for path in sorted(validator.PUBLIC_FILES):
-            if not path.startswith("evals/"):
-                continue
-            with self.subTest(path=path):
-                self.git("rm", "--cached", path)
-                result = self.validate()
-                self.assertNotEqual(result.returncode, 0, result.stdout)
-                self.assertIn("Tracked inventory differs", result.stderr)
-                self.assertIn(path, result.stderr)
-                self.git("add", path)
+    def test_behavioral_fixtures_stay_out_of_public_bundle(self) -> None:
+        self.assertFalse(any(p.startswith("evals/") for p in validator.PUBLIC_FILES))
+        path = "evals/private.md"
+        (self.root / "evals").mkdir()
+        (self.root / path).write_text("Private fixture\n", encoding="utf-8")
+        self.git("check-ignore", "-q", path)
+        self.git("add", "-f", path)
+        result = self.validate()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("Tracked inventory differs", result.stderr)
+        self.assertIn(path, result.stderr)
 
     def test_skill_references_must_be_in_tracked_bundle(self) -> None:
         for name, references in validator.REFERENCES.items():

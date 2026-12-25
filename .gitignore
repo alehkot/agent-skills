@@ -12,13 +12,6 @@
 /scripts/*
 !/scripts/validate_public.py
 !/scripts/test_validate_public.py
-!/evals/
-/evals/*
-!/evals/handoff-recovery.md
-!/evals/challenge-me-limits.md
-!/evals/review-loop-blast-radius.md
-!/evals/agent-evals-model-replay.md
-!/evals/review-loop-reconstruction.md
 !/skills/
 /skills/*
 !/skills/agent-evals/
@@ -57,11 +50,8 @@
 
 !/skills/review-loop/references/decision-provenance.md
 !/skills/challenge-me/references/concrete-alternatives.md
-!/evals/review-loop-decisions.md
-!/evals/challenge-me-alternatives.md
 
 !/skills/brief-and-dispatch/
-!/evals/brief-and-dispatch.md
 
 !/skills/generate-direction-loop/
 !/skills/generate-direction-loop/references/loop-template.md
