@@ -188,6 +188,7 @@ REFERENCES = {
     "challenge-me": ("concrete-alternatives.md", "decision-log.md",),
     "generate-direction-loop": ("loop-template.md", "run-steps.md"),
     "handoff": ("prompt-template.md",),
+    "make-it-click": (),
     "review-loop": ("blast-radius.md", "decision-provenance.md", "reconstruction-review.md", "review-protocol.md", "verification-recipe.md"),
 }
 PUBLIC_FILES = frozenset({

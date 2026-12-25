@@ -1,0 +1,4 @@
+interface:
+  display_name: "Make It Click"
+  short_description: "Explainers made to follow by sight, sound or text"
+  default_prompt: "Use $make-it-click to make an explainer of this that someone with no context can take in once and understand, whether they see it, hear it or read it."

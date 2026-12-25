@@ -1,9 +1,9 @@
 # Agent Skills
 
 Skills for briefing and delegating work, challenging ideas, setting up ongoing
-loops, handing off execution, reviewing completed work, and designing or auditing
-AI-agent evaluations. Each skill works alone in Codex, Claude, or another agent that
-reads Agent Skills.
+loops, making explainers, handing off execution, reviewing completed work, and
+designing or auditing AI-agent evaluations. Each skill works alone in Codex, Claude,
+or another agent that reads Agent Skills.
 
 ## Skills
 
@@ -12,6 +12,7 @@ reads Agent Skills.
 | `brief-and-dispatch` | A bounded initial execution brief with observable completion, verification, and non-overlapping ownership; dispatch only when requested. |
 | `challenge-me` | Persistent hard questions that expose assumptions and resolve ambiguities, with a working Markdown decision log. |
 | `generate-direction-loop` | A new skill for each ongoing loop: the same run steps and status page every time, with its own goal, checks, memory, pacing, and pause and stop conditions. |
+| `make-it-click` | An explainer that someone can watch, listen to, click through or read without you: two or three ideas, one real case from start to finish, nothing that relies on one sense, and a check by someone new to the subject. |
 | `handoff` | A paste-ready execution prompt for a fresh agent, preserving compacted context, pitfalls, verification, and the restart point. |
 | `review-loop` | Review, repair, and re-review until no findings at the selected severity remain, within a bounded review budget. |
 | `agent-evals` | Design or review AI-agent evaluations using an evidence-based rubric for purpose, coverage, references, discrimination, realism, measurement integrity, and proportionality. |
@@ -102,6 +103,42 @@ loop only proposes steps until you approve one, and runs are scheduled only when
 you ask. A commit hook stops a loop from changing your part or the shared run
 steps by mistake. The other rules are instructions to the agent, not enforced
 limits.
+
+## Make an explainer
+
+```text
+Use $make-it-click to make a short video that shows how a request moves through
+this service, for someone who has never seen the code.
+```
+
+```text
+Use $make-it-click to explain this pull request, so that a teammate can decide
+whether to approve it.
+```
+
+Name the audience, the medium and the length if you care about them. Otherwise the skill
+assumes viewers who have no context, go through the piece once and cannot ask you
+anything. It picks the lightest medium that shows the idea and aims for about two
+minutes. It may run your code to show real output, but only where that cannot change real
+data or unsaved work, contact anyone or cost money.
+
+It settles on two or three ideas, follows one real case from start to finish, and says
+what it left out.
+
+Every explainer is planned from the start for autistic viewers and for people who see
+or hear little or nothing. What is shown is also put into words, what is heard can also
+be read, and the whole piece also comes as text with the pictures described. The wording
+is literal, nothing flashes, and nothing starts by itself.
+
+The skill then goes through the finished piece as a viewer would. It asks two viewers
+new to the subject, such as fresh agents, to explain it back: one gets only the words,
+the other only what can be seen. A piece that is only text needs one viewer. The skill
+fixes what they missed. After two repairs it stops and tells you what is still missed. It
+also tells you if nobody new was available to try the piece. This finds missing
+information, but it does not replace feedback from autistic, blind or deaf people.
+
+You can ask follow-up questions or have one part changed. The skill does not publish
+the piece or send it to anyone unless you ask.
 
 ## Hand off execution
 
