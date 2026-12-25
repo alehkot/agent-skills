@@ -1,9 +1,9 @@
 # Agent Skills
 
-Skills for briefing and delegating work, challenging ideas, handing off
-execution, reviewing completed work, and designing or auditing AI-agent
-evaluations. Each skill works alone in Codex, Claude, or another agent that
-reads Agent Skills.
+Skills for briefing and delegating work, challenging ideas, setting up ongoing
+loops, making explainers, handing off execution, reviewing completed work, and
+designing or auditing AI-agent evaluations. Each skill works alone in Codex, Claude,
+or another agent that reads Agent Skills.
 
 ## Skills
 
@@ -11,6 +11,8 @@ reads Agent Skills.
 | --- | --- |
 | `brief-and-dispatch` | A bounded initial execution brief with observable completion, verification, and non-overlapping ownership; dispatch only when requested. |
 | `challenge-me` | Persistent hard questions that expose assumptions and resolve ambiguities, with a working Markdown decision log. |
+| `generate-direction-loop` | A new skill for each ongoing loop: the same run steps and status page every time, with its own goal, checks, memory, pacing, and pause and stop conditions. |
+| `make-it-click` | An explainer that someone can watch, listen to, click through or read without you: two or three ideas, one real case from start to finish, nothing that relies on one sense, and a check by someone new to the subject. |
 | `handoff` | A paste-ready execution prompt for a fresh agent, preserving compacted context, pitfalls, verification, and the restart point. |
 | `review-loop` | Review, repair, and re-review until no findings at the selected severity remain, within a bounded review budget. |
 | `agent-evals` | Design or review AI-agent evaluations using an evidence-based rubric for purpose, coverage, references, discrimination, realism, measurement integrity, and proportionality. |
@@ -63,6 +65,81 @@ and keeps the log there as `decisions.md`. Ordinary repositories do not get
 permanent scratch documentation by default. If writes are unavailable, the
 conversation holds the log and the persistence limitation is disclosed.
 
+## Set up an ongoing loop
+
+```text
+Use $generate-direction-loop to create a loop that keeps our setup guide accurate
+for new contributors.
+```
+
+This creates a new skill for the loop. It reads the project, drafts the loop, and
+asks you once about what it cannot work out. You always have to explain how the
+loop should reach you, because there is no default. You also choose its memory,
+such as one file, an Obsidian vault or SQLite. The skill recommends one and checks
+that no other loop writes to it. If the loop would write anywhere without version
+history or a backup, you have to fix that or say that you accept the risk.
+
+Every loop follows the same [run steps](skills/generate-direction-loop/references/run-steps.md)
+and shows the same [status page](skills/generate-direction-loop/references/loop-template.md#statusmd-the-status-page).
+Your part of a loop (goal, limits, contact, and pause and stop conditions) is kept
+apart from its own part (methods, checks and lessons), and it asks before changing
+yours.
+
+Each run reviews its own step with `review-loop` before it publishes it. Then it
+looks back and complains: it notes at most two problems that slowed it down or were
+found late, and what they cost. It does not fix them at once. When a problem comes
+back, the next run fixes its cause, for example with an earlier check such as a
+linter rule or a hook.
+
+Start a run by naming the loop:
+
+```text
+Use $setup-guide-loop to do one run.
+```
+
+Generated loops live in a private repository of yours and work without this skill.
+They use `brief-and-dispatch`, `review-loop` and `handoff` when available. A new
+loop only proposes steps until you approve one, and runs are scheduled only when
+you ask. A commit hook stops a loop from changing your part or the shared run
+steps by mistake. The other rules are instructions to the agent, not enforced
+limits.
+
+## Make an explainer
+
+```text
+Use $make-it-click to make a short video that shows how a request moves through
+this service, for someone who has never seen the code.
+```
+
+```text
+Use $make-it-click to explain this pull request, so that a teammate can decide
+whether to approve it.
+```
+
+Name the audience, the medium and the length if you care about them. Otherwise the skill
+assumes viewers who have no context, go through the piece once and cannot ask you
+anything. It picks the lightest medium that shows the idea and aims for about two
+minutes. It may run your code to show real output, but only where that cannot change real
+data or unsaved work, contact anyone or cost money.
+
+It settles on two or three ideas, follows one real case from start to finish, and says
+what it left out.
+
+Every explainer is planned from the start for autistic viewers and for people who see
+or hear little or nothing. What is shown is also put into words, what is heard can also
+be read, and the whole piece also comes as text with the pictures described. The wording
+is literal, nothing flashes, and nothing starts by itself.
+
+The skill then goes through the finished piece as a viewer would. It asks two viewers
+new to the subject, such as fresh agents, to explain it back: one gets only the words,
+the other only what can be seen. A piece that is only text needs one viewer. The skill
+fixes what they missed. After two repairs it stops and tells you what is still missed. It
+also tells you if nobody new was available to try the piece. This finds missing
+information, but it does not replace feedback from autistic, blind or deaf people.
+
+You can ask follow-up questions or have one part changed. The skill does not publish
+the piece or send it to anyone unless you ask.
+
 ## Hand off execution
 
 ```text
@@ -73,9 +150,10 @@ verification results, and exactly where to restart.
 
 The prompt appears in chat. Add `Save it to /tmp/export-handoff.md` to request a
 file too; a save request without a destination uses a unique temporary folder.
-The next agent is assumed to have the same files and system, but no conversation
-history. The prompt preserves essential decisions even if a temporary note is
-lost, and directs the receiving agent to verify current state before acting.
+The next agent has no conversation history and may not share the same workspace.
+The prompt preserves essential decisions even if a temporary note is lost. When
+unfinished changes are only local, it tells the receiving agent how to verify
+that those changes are present or recover them from a verified copy, if available.
 It does not launch an agent or transfer a runtime's goal object.
 
 Attempts with unknown outcomes and operations still running are preserved as
@@ -89,21 +167,22 @@ Use the same gate for code, documents, slide decks, analyses, knowledge bases,
 and other knowledge work. Choose checks that fit the artifact and task.
 
 ```text
-/goal Implement the requested export change until $review-loop passes.
+/goal Implement the requested export change until $review-loop passes or reports a non-pass result.
 ```
 
 Or use the skill directly in Claude or another runtime:
 
 ```text
 Use $review-loop on the completed report. Fix confirmed medium-or-higher issues
-and re-review the final result within 10 passes and 30 minutes.
+and re-review the final result within 10 passes and 90 active minutes.
 ```
 
-Defaults are medium and above (P0/P1/P2), 10 started review passes, and 30 elapsed
+Defaults are medium and above (P0/P1/P2), 10 started review passes, and 90 active
 minutes starting at the first review. Implementation before review is outside
-that clock; reviews, repairs, checks, and waits are inside it. User overrides
-can change the threshold and either bound, for example `high and above, at most
-3 passes and 5 minutes`.
+that clock; reviews, repairs, checks, and waiting for them are inside it. The clock
+pauses only while the run cannot act: a pending approval or decision, a usage-limit
+outage, or a closed session. User overrides can change the threshold and either
+bound, for example `high and above, at most 3 passes and 5 minutes`.
 
 A fresh read-only reviewer examines the complete task result when available;
 otherwise the executing agent performs a disclosed self-review. The main agent
@@ -150,12 +229,14 @@ access and completion evidence. Fresh conversation context does not imply an
 isolated filesystem or memory. Unavailable native traces are disclosed, not
 invented; a failed required read or incomplete review cannot count as clean.
 
-Every reviewer attempt, including failures and the final clean pass, counts.
-A fix after pass ten cannot pass without an authorized extra review. At either
-limit the skill reports **not passed**, preserves the log and restart action,
-and does no more review work without an explicit extension. A fresh session or
-handoff does not reset the budget. The skill checks the clock and bounds tool
-calls where supported; it is not a process supervisor or a global runtime hook.
+Every pass counts, including failed ones and the final clean one; several reviewers
+who split one review make one pass. A fix after pass ten cannot pass without an
+authorized extra review. At either limit the skill reports **not passed**, preserves
+the log and restart action, and does no more review work without an explicit
+extension. Asking it to fix the remaining findings counts as one: 10 more passes and
+90 more minutes. A fresh session or handoff does not reset the budget. The skill
+checks the clock and bounds tool calls where supported; it is not a process
+supervisor or a global runtime hook.
 
 ## Design or review agent evaluations
 
@@ -233,13 +314,16 @@ python3 scripts/test_validate_public.py
 ```
 
 It checks the tracked file inventory, skill metadata, and bundled inline Markdown
-links, including quoted link titles and ATX-heading fragments. Local destinations
-must be tracked bundle files; links within a skill must stay in that standalone
-skill. SKILL.md frontmatter is metadata, not Markdown: its text cannot supply
-body links or heading anchors. Fenced examples and same-line code spans are not
-treated as live links.
-The checker handles the bundle's Markdown conventions, not all CommonMark syntax
-(such as reference-style links, HTML links, or Setext headings). The regression
+links, including quoted link titles, ATX-heading fragments, and paths with escaped
+or balanced parentheses (up to three nested levels in a bare destination).
+Local destinations must be tracked bundle files; links within a skill must stay
+in that standalone skill. SKILL.md frontmatter is metadata, not Markdown: its text cannot supply
+body links or heading anchors. Fenced examples, same-line code spans, and
+[top-level HTML comment blocks](https://spec.commonmark.org/0.31.2/#html-blocks)
+do not supply live links. Fenced examples and those comment blocks also do not
+supply heading anchors. The checker handles the bundle's Markdown conventions,
+not all CommonMark syntax (such as reference-style links, inline HTML comments,
+HTML links, or Setext headings). The regression
 tests run with the same standard-library-only requirements.
 It also requires each skill's bundled `LICENSE` to match the repository license
 exactly, so the copyright and permission notice survives a standalone install.
@@ -282,9 +366,10 @@ round/time limits and continuation controls. They are also manual behavioral
 fixtures, not automated checks of agent behavior.
 
 [Review-loop blast-radius cases](evals/review-loop-blast-radius.md) cover downstream
-contracts, evidence limits, read-only reviewers, clean changes, and existing
-review-budget boundaries. These self-contained manual decision probes include
-synthetic source and prior-run evidence; they do not measure tool execution.
+contracts, evidence limits, read-only reviewers, clean changes, and review-budget
+boundaries, including pauses, split reviews and extensions. These self-contained
+manual decision probes include synthetic source and prior-run evidence; they do not
+measure tool execution.
 
 [Agent-evals model replay cases](evals/agent-evals-model-replay.md) distinguish
 model counterexamples, observed implementation failures, inconclusive replay and

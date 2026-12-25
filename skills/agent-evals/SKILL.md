@@ -97,8 +97,9 @@ Use the applicable rubric rows and evidence record as internal checkpoints. In d
 
 For **design**, return the relevant obligations, concrete cases and checks, rubric
 assessment, execution status and remaining verification. For **review**, return
-the assessment and source-backed findings, their effect on the claim and precise
-repairs. Separate demonstrated defects, untested risks and unavailable evidence.
+the assessment and source-backed findings, their effect on the claim, precise
+repairs and execution status. Separate demonstrated defects, untested risks and
+unavailable evidence.
 
 A narrow request can use one or two rubric rows and a short finding. A broader
 evaluation can use a scorecard. Preserve the user's format and length; do not

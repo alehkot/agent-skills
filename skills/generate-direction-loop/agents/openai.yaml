@@ -1,0 +1,4 @@
+interface:
+  display_name: "Generate Direction Loop"
+  short_description: "Create a skill for an ongoing loop with checks and memory"
+  default_prompt: "Use $generate-direction-loop to create a new loop skill for this goal, then tell me how to start its first run."

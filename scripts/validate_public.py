@@ -27,11 +27,16 @@ def markdown_body(path: Path, text: str) -> str:
     return "\n" * end + "\n".join(lines[end:])
 
 
-def unfenced_lines(text: str) -> list[tuple[int, str]]:
-    """Return numbered Markdown lines outside backtick and tilde fences."""
+def visible_block_lines(text: str) -> list[tuple[int, str]]:
+    """Return numbered lines outside supported code and HTML comment blocks."""
     result = []
     fence: tuple[str, int] | None = None
+    in_comment = False
     for number, line in enumerate(text.splitlines(), 1):
+        if fence is None and (in_comment or re.match(r"^ {0,3}<!--", line)):
+            # CommonMark HTML comment blocks consume the entire closing line.
+            in_comment = "-->" not in line
+            continue
         match = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
         if match:
             marker, tail = match.groups()
@@ -52,7 +57,7 @@ def markdown_headings(text: str) -> list[tuple[int, int, str, str]]:
     """Return ATX headings with GitHub-style, duplicate-aware fragment IDs."""
     result = []
     used: set[str] = set()
-    for number, line in unfenced_lines(text):
+    for number, line in visible_block_lines(text):
         match = re.match(r"^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$", line)
         if not match:
             continue
@@ -81,14 +86,21 @@ def markdown_links(text: str) -> list[str]:
     code spans over a whole line first can hide real links between two titles.
     This is a deliberately small scanner, not a complete CommonMark parser.
     """
+    # A bare destination can contain escaped parentheses or balanced pairs.
+    # Bound nesting to three levels; use angle brackets for deeper paths.
+    atom = r"(?:\\[()\\]|\\(?![()\\])|[^\s()\\])"
+    bare = rf"{atom}*"
+    for _ in range(3):
+        bare = rf"(?:{atom}|\({bare}\))*"
     link = re.compile(
-        r'\[[^\]\n]*\]\([ \t]*'
-        r'(?:<(?P<angle>[^<>\n]*)>|(?P<bare>[^\s()]*))'
+        # A backslash-escaped bracket is label text, not a delimiter.
+        r'\[(?:\\[\\\[\]]|\\(?![\\\[\]])|[^\\\]\n])*\]\([ \t]*'
+        rf'(?:<(?P<angle>[^<>\n]*)>|(?P<bare>{bare}))'
         r'''(?:[ \t]+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^)\\])*\)))?'''
         r'[ \t]*\)'
     )
     result = []
-    for _, line in unfenced_lines(text):
+    for _, line in visible_block_lines(text):
         position = 0
         while position < len(line):
             if line[position] == "\\":
@@ -105,9 +117,10 @@ def markdown_links(text: str) -> list[str]:
             if line[position] == "[":
                 match = link.match(line, position)
                 if match:
-                    result.append(
-                        match["angle"] if match["angle"] is not None else match["bare"]
-                    )
+                    target = match["angle"]
+                    if target is None:
+                        target = re.sub(r"\\([()\\])", r"\1", match["bare"])
+                    result.append(target)
                     position = match.end()
                     continue
             position += 1
@@ -173,7 +186,9 @@ REFERENCES = {
         "oracles-and-controls.md", "rubric.md",
     ),
     "challenge-me": ("concrete-alternatives.md", "decision-log.md",),
+    "generate-direction-loop": ("loop-template.md", "run-steps.md"),
     "handoff": ("prompt-template.md",),
+    "make-it-click": (),
     "review-loop": ("blast-radius.md", "decision-provenance.md", "reconstruction-review.md", "review-protocol.md", "verification-recipe.md"),
 }
 PUBLIC_FILES = frozenset({

@@ -45,6 +45,33 @@ class MarkdownLinksTests(unittest.TestCase):
                     ["one.md"],
                 )
 
+    def test_bare_destinations_with_parentheses(self) -> None:
+        text = (
+            '[One](guide(v2).md "Version 2") '
+            r'[Two](guide\(v2\).md#notes) '
+            '[Three](guide(v(2(1))).md) [Next](next.md)'
+        )
+        self.assertEqual(
+            validator.markdown_links(text),
+            ["guide(v2).md", "guide(v2).md#notes", "guide(v(2(1))).md", "next.md"],
+        )
+
+    def test_inline_link_labels_may_contain_escaped_brackets(self) -> None:
+        text = (
+            r'[Guide \[draft\]](guide.md#notes "Read notes") '
+            r'[Trailing slash \\](path.md) '
+            r'\[Example \[draft\]](fake.md) '
+            r'`[Code \[draft\]](fiction.md)` '
+            r'[Next](next.md)'
+        )
+        self.assertEqual(
+            validator.markdown_links(text), ["guide.md#notes", "path.md", "next.md"]
+        )
+
+    def test_unbalanced_destination_is_not_a_link(self) -> None:
+        text = r'[Unclosed](guide(v2.md) [Escaped close](guide.md\) [Next](next.md)'
+        self.assertEqual(validator.markdown_links(text), ["next.md"])
+
     def test_escaped_opening_backtick_does_not_hide_live_link(self) -> None:
         self.assertEqual(
             validator.markdown_links(r'\` [Actual](actual.md) `'),
@@ -80,6 +107,17 @@ class MarkdownLinksTests(unittest.TestCase):
                     '[Actual](actual.md)'
                 )
                 self.assertEqual(validator.markdown_links(text), ["actual.md"])
+
+    def test_comment_blocks_and_fences_do_not_open_inside_each_other(self) -> None:
+        text = (
+            '   <!-- [Hidden](hidden.md) --> [Still raw HTML](also-hidden.md)\n'
+            '<!--\n```markdown\n[Hidden](hidden.md)\n-->\n'
+            '[Actual](actual.md)\n'
+            '```markdown\n<!--\n```\n'
+            '[After fence](after.md)\n'
+            '<!-- unclosed\n[Hidden until EOF](hidden.md)\n'
+        )
+        self.assertEqual(validator.markdown_links(text), ["actual.md", "after.md"])
 
     def test_shorter_or_different_fence_does_not_end_example(self) -> None:
         text = (
@@ -190,6 +228,34 @@ class LinkValidationTests(unittest.TestCase):
         (self.root / "skills/example/references/guide.md").unlink()
         with self.assertRaises(ValueError):
             validator.check_links(self.skill, "[Guide](references/guide.md)")
+
+    def test_parenthesized_destination_uses_existing_bundle_and_anchor_rules(self) -> None:
+        name = "skills/example/references/guide(v2).md"
+        (self.root / name).write_text("# Notes\n", encoding="utf-8")
+        for destination in ("references/guide(v2).md", r"references/guide\(v2\).md"):
+            with self.subTest(destination=destination):
+                with self.assertRaisesRegex(ValueError, "not in the bundle"):
+                    validator.check_links(self.skill, f"[Guide]({destination})")
+                with patch.object(validator, "PUBLIC_FILES", validator.PUBLIC_FILES | {name}):
+                    validator.check_links(self.skill, f'[Guide]({destination}#notes "Read notes")')
+                    with self.assertRaisesRegex(ValueError, "incorrect anchor"):
+                        validator.check_links(self.skill, f"[Guide]({destination}#missing)")
+
+    def test_escaped_link_label_uses_existing_bundle_and_reference_rules(self) -> None:
+        body = (
+            r'[Guide \[draft\]](references/guide.md#real-heading)' + '\n'
+            + '[Space](<references/with space.md>)\n'
+        )
+        self.skill_with_metadata(body)
+        validator.validate_reference_resources(self.root / "skills/example")
+        with self.assertRaisesRegex(ValueError, "not in the bundle"):
+            validator.check_links(
+                self.skill, r'[Guide \[draft\]](references/missing.md)'
+            )
+        with self.assertRaisesRegex(ValueError, "incorrect anchor"):
+            validator.check_links(
+                self.skill, r'[Guide \[draft\]](references/guide.md#missing)'
+            )
 
     def test_external_destinations_are_not_local_dependencies(self) -> None:
         for destination in (
@@ -317,6 +383,28 @@ class LinkValidationTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "never linked directly"):
             validator.validate_reference_resources(self.root / "skills/example")
+
+    def test_commented_out_link_does_not_count_as_a_direct_reference(self) -> None:
+        body = (
+            '# Example\n<!-- [Guide](references/guide.md) -->\n'
+            '[Space](<references/with space.md>)\n'
+        )
+        self.skill_with_metadata(body)
+        skill_dir = self.root / "skills/example"
+        with self.assertRaisesRegex(ValueError, "never linked directly"):
+            validator.validate_reference_resources(skill_dir)
+        self.skill_with_metadata(body + '[Guide](references/guide.md)\n')
+        validator.validate_reference_resources(skill_dir)
+
+    def test_comment_block_heading_does_not_supply_or_renumber_anchors(self) -> None:
+        self.skill_with_metadata(
+            '<!--\n## Hidden\n## Details\n-->\n## Details\n'
+        )
+        validator.check_links(self.skill, "[Jump](#details)")
+        for fragment in ("hidden", "details-1"):
+            with self.subTest(fragment=fragment):
+                with self.assertRaisesRegex(ValueError, "incorrect anchor"):
+                    validator.check_links(self.skill, f"[Jump](#{fragment})")
 
     def test_reference_fragment_is_checked(self) -> None:
         guide = self.root / "skills/example/references/guide.md"

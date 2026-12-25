@@ -5,7 +5,6 @@ description: >-
   Use when handing off execution, transferring unfinished work, compacting task
   context for a restart, or preserving pitfalls and next actions before switching
   agents. Return the prompt in chat; save a Markdown copy when requested.
-  Assumes access to the same repository, knowledge base, and system state.
 ---
 
 # Handoff
@@ -19,7 +18,13 @@ facts under several headings.
 Read the requested focus, task history, and available artifacts. For code, check
 the workspace, branch/revision, and relevant staged, unstaged and untracked work.
 For documents or knowledge bases, check source and output paths. Distinguish
-task-owned changes from pre-existing work. When inspection is unavailable, use
+task-owned changes from pre-existing work. A matching repository and commit do
+not establish that staged, unstaged or untracked work carried over. If resuming
+depends on such work, give its location and how to recognize it, plus a verified
+recovery source if one already exists. Tell the receiver to check that the work
+is present before editing. If it is missing and cannot be safely recovered,
+pause that slice; do not silently restart from a clean copy or assume permission
+to publish the work as a way to transfer it. When inspection is unavailable, use
 supplied evidence with its provenance; do not invent a missing file or tool.
 
 Preserve the original objective, accepted corrections, decisions and delegated
@@ -52,9 +57,13 @@ Start the restart sequence with the pending operation and its artifact, folding
 necessary inspection into that action. If an attempt may already have taken
 effect or is still running, first reconcile its state or observe the existing
 work instead of blindly repeating it. A timeout does not prove that nothing
-happened. Preserve any known retry/idempotency contract and its exact parameters;
-do not invent a safe retry, status tool, or receipt. If the outcome cannot be
-resolved safely, keep that uncertainty and the blocked replay decision explicit.
+happened. Preserve any known retry/idempotency contract, exact parameters, and
+expiry or time reference. Make a time-limited retry conditional on checking the
+actual time at execution, not the time this prompt was written. If the safe window
+has passed or cannot be established, keep the original outcome unknown and do not
+retry under either the old key or a new one on that evidence alone. Use an
+available read-only reconciliation route; if none is known, state the blocker.
+Do not invent a safe retry, status tool, or receipt.
 For unstarted authorized actions, retain necessary current-state checks without
 adding speculative recovery detours.
 
