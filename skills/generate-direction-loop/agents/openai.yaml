@@ -1,4 +1,4 @@
 interface:
   display_name: "Generate Direction Loop"
-  short_description: "Create a skill for an ongoing loop with checks and memory"
-  default_prompt: "Use $generate-direction-loop to create a new loop skill for this goal, then tell me how to start its first run."
+  short_description: "Set up a first trial for an ongoing loop"
+  default_prompt: "Use $generate-direction-loop to create a loop skill for this goal. Ask only what blocks a safe first run. Tell me how and when it can start, which starts are pending and what the first run will figure out."

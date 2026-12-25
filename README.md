@@ -11,7 +11,7 @@ or another agent that reads Agent Skills.
 | --- | --- |
 | `brief-and-dispatch` | A bounded initial execution brief with observable completion, verification, and non-overlapping ownership; dispatch only when requested. |
 | `challenge-me` | Persistent hard questions that expose assumptions and resolve ambiguities, with a working Markdown decision log. |
-| `generate-direction-loop` | A new skill for each ongoing loop: the same run steps and status page every time, with its own goal, checks, memory, pacing, and pause and stop conditions. |
+| `generate-direction-loop` | Set up an ongoing loop that starts with a small trial, checks progress and chooses what to do next. |
 | `make-it-click` | An explainer that someone can watch, listen to, click through or read without you: two or three ideas, one real case from start to finish, nothing that relies on one sense, and a check by someone new to the subject. |
 | `handoff` | A paste-ready execution prompt for a fresh agent, preserving compacted context, pitfalls, verification, and the restart point. |
 | `review-loop` | Review, repair, and re-review until no findings at the selected severity remain, within a bounded review budget. |
@@ -69,13 +69,27 @@ Use $generate-direction-loop to create a loop that keeps our setup guide accurat
 for new contributors.
 ```
 
-This creates a new skill for the loop. It reads the project, drafts the loop, and
-asks you once about what it cannot work out. You always have to explain how the
-loop should reach you, because there is no default. You also choose its memory,
-such as one file, an Obsidian vault or SQLite. The skill checks that the memory
-contains no secrets and no other loop writes to it. If the loop would write
-anywhere without version history or a backup, you have to fix that or say that
-you accept the risk.
+Setup creates a skill and leaves it at run `#0`. It asks only for missing
+decisions that block a safe trial. It needs a goal, a starting point, your
+limits, a way to reach you, a private place to save state and an agreed way
+to start. You can answer in one message. It uses `MEMORY.md` and the default
+pacing unless you choose otherwise.
+
+For the guide, the first run could compare one documented command with the
+project instructions and propose a correction. The loop can work out how to
+measure accuracy, record a baseline and test each check before relying on it.
+It asks before expanding its scope. Before writing anywhere without version
+history or a backup, it needs a fix or your explicit acceptance of the risk.
+
+You can run the loop on demand, on a schedule, after an event or a combination
+of these. Only requested automation needs a delivery plan. For example, after
+a merge to `main`, run at most hourly and combine intervening merges into
+one later request if the launcher supports it.
+
+Automatic starts are opt-in. Setup tests delivery without starting a real run
+and checks the enabled job. Until both checks pass, **automatic setup stays
+pending**. The report explains what's blocked and how to finish. The earliest
+start time on the status page doesn't wake the agent.
 
 Every loop follows the same [run steps](skills/generate-direction-loop/references/run-steps.md)
 and shows the same [status page](skills/generate-direction-loop/references/loop-template.md#statusmd-the-status-page).
@@ -89,14 +103,15 @@ found late, and what they cost. It does not fix them at once. When a problem com
 back, the next run fixes its cause, for example with an earlier check such as a
 linter rule or a hook.
 
-Start a run by naming the loop:
+Once a manual start is ready, name the loop to run it. Starting it yourself
+preserves any wait before the next automatic run.
 
 ```text
 Use $setup-guide-loop to do one run.
 ```
 
 Generated loops live in a private repository of yours and work without this skill.
-By default a new loop proposes steps until you approve one. Schedules are opt-in.
+By default a new loop proposes steps until you approve one.
 If the loop takes over an existing job, that job keeps covering the work until
 the loop can act, unless you explicitly accept a gap.
 

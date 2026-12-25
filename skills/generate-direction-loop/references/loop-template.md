@@ -1,8 +1,9 @@
 # Loop template
 
-Copy each block and replace the text in angle brackets. Keep the headings and
-their order. Values marked `(assumed)` are defaults to propose. Remove the mark when
-the owner agrees to a value.
+Start with the trial defaults below. Replace text in angle brackets and
+apply known facts and agreed changes. Keep the headings and their order.
+Mark reversible choices `(assumed)` until confirmed. Never invent a reading,
+a test result or a decision.
 
 ## Contents
 
@@ -36,36 +37,48 @@ still get around it, and it runs only in clones where it is turned on.
 
 ## SKILL.md: the owner's part
 
+Include any agreed measure, dated baseline, target, floor or time the goal
+must stay met. List only approved write destinations and their undo steps.
+For shared state, include the approved state branch under **May publish to**.
+Include the no-undo line only for a risk the owner explicitly accepted.
+For another memory, adapt its location, required reading, size command and
+optional lookups.
+
+Repeat the fields in **How runs start** for each requested trigger. Start
+each as `pending`. For manual use, give the owner's invocation, put
+`on demand` under Delivery and mark Readiness `manual` once tested.
+Keep credentials out of the files and commands.
+
 ```markdown
 ---
 name: <topic>-loop
 description: >-
   Run, pause, resume, stop or report on the loop that <goal in one short phrase>.
-  Use when the owner names this loop or its schedule starts it.
+  Use when the owner names this loop or an approved trigger requests a run.
 metadata:
   generated-by: generate-direction-loop
 ---
 
 # <Loop name>
 
-This file is the owner's part. The loop does not edit it, and suggests changes to
-the owner instead. Follow [RUN.md](RUN.md) for every request, also for a report or a
-pause. The loop's own methods, checks and lessons are in [LOOP.md](LOOP.md), and its
-state is in [STATUS.md](STATUS.md).
+The owner decides what changes here. The loop may record only the exact
+edits the owner approved. Follow [RUN.md](RUN.md) for every request, including
+a report or a pause. The loop's methods, checks and lessons are in
+[LOOP.md](LOOP.md) and its state is in [STATUS.md](STATUS.md).
 
 ## Goal
 
 - Result: <what gets better, and for whom>
-- Measure: <how and how often it is measured, and where the data comes from>
-- Baseline: <value and date>
-- Target: <value, or "keep improving" with the lowest acceptable value>
+- Measure: Working measure in LOOP.md
+- Baseline: First dated reading in LOOP.md
+- Target: keep improving (assumed)
 
 ## Focus
 
 - Works on: <the part or aspect this loop looks after>
 - Not in scope: <what it leaves alone>
-- May change: <files, repositories, notes or accounts, and where it may add checks>
-- May publish to: <places, or "Nowhere">
+- May change: Loop state only
+- May publish to: Nowhere
 - Loop state: <one approved local checkout and branch, or one approved private
   Git URL without credentials and branch for all runners>
 - Shares with: <other loops or jobs on the same thing and what they look after, or
@@ -102,16 +115,30 @@ If it is unclear whether something is on this list, it is.
 - The loop reads the reply in: <the owner's answer>
 - It knows the reply is the owner's because: <the owner's answer>
 
+## How runs start
+
+- Starts: <owner on demand, schedule with first start, interval and time zone,
+  or event with source and filters>
+- Runner: <machine or service, account, agent and working directory>
+- Launch: <exact command or prompt, launcher and job ID if any, where to
+  check the source and delivery history and how to disable just this job>
+- Delivery: <frequency limit across starts, base wait for slowdowns, how to
+  identify duplicates, who skips, combines or retries early, duplicate,
+  busy or missed requests>
+- Readiness: <manual, pending with blocker and next check, or verified with
+  date and evidence of delivery and enabled configuration>
+
 ## Pacing
 
-- Starts: <what starts a run, and how often>
 - Trial: propose steps only, until the owner approves one (assumed)
 - Run size: one step the owner can review in 10 minutes (assumed)
-- Run limit: <when to stop work and save progress, including review time> (assumed)
+- Run limit: one step within the runner's time limit, reserving time for
+  review and saving (assumed)
 - Review: `review-loop` on every step, at most 3 passes in each run (assumed)
 - Pivot when: 3 steps in a row passed their checks, but the measure is no better than
   before them (assumed)
-- Slow down when: 2 runs in a row find nothing useful; double the wait (assumed)
+- Slow down when: after 2 consecutive runs find nothing useful, double the
+  current wait for automatic starts, beginning with the base wait (assumed)
 
 ## Pause, resume and stop
 
@@ -120,19 +147,22 @@ If it is unclear whether something is on this list, it is.
   a row found nothing useful (assumed)
 - Resume when: what the loop waited for has happened, or its check-again date has
   come. If the owner paused it, only the owner restarts it.
-- Stop when: the goal is met and stays met for <time>, or the owner says so. After
-  30 days paused, ask the owner whether to stop (assumed)
+- Stop when: the owner says so. After 30 days paused, ask the owner
+  whether to stop (assumed)
 
 ## Memory
 
-- Where: <path, vault folder, database or address>
-- Read on every run: `LOOP.md` and <files or query>, together at most 10,000
+- Where: `MEMORY.md` in this folder (assumed)
+- Read on every run: `LOOP.md` and `MEMORY.md`, together at most 10,000
   characters (assumed)
-- Check their size with: `<command>`
-- Look up when needed: <files or query, or "None">
+- Check their size with: `wc -m LOOP.md MEMORY.md`
+- Look up when needed: None
 ```
 
 ## LOOP.md: the loop's part
+
+If the owner set a measure or baseline, omit the corresponding default.
+Leave the checks table empty until there is evidence.
 
 ```markdown
 # <Loop name>: the loop's part
@@ -142,18 +172,18 @@ a check needs the owner's OK.
 
 ## How it works
 
-<sources to read, commands to use and how a usual step goes>
+- Start with: <one source and what to look for>
+- Working measure: pending first inspection
+- Baseline: not measured yet
 
 ## Checks
 
 | Check | Catches | Runs | Seen to fail on |
 | --- | --- | --- | --- |
-| <command or steps; for an AI's judgment, also its model and prompt> | <mistake> | <while editing, before a commit, during the run or in CI> | <bad case and date> |
 
 ## Lessons
 
-- <what happened>: <what to do until it is fixed>. See it: <command or place>. Cost:
-  <time, retries or damage>. (run <number>)
+None yet.
 ```
 
 ## STATUS.md: the status page
@@ -162,6 +192,11 @@ Use this format whatever the memory is. Each completed run advances the number
 once. Start at `#0` in `trial` unless the owner waived it. A claim changes only
 the State line and keeps the preceding run number.
 Keep each line short. The details are in the memory and in the questions themselves.
+At `#0` use `unmeasured` for unknown progress and `#0, no runs yet` for
+**Last run**. Give **Next** one specific action. Use `on demand` there only
+for manual-only loops. Otherwise retain the next automatic start time and
+time zone even after a manual run, or use `pending` if timing is unknown.
+Put only questions already asked in **Needs you**.
 
 ```text
 State:      <trial, active, stopped, or paused in the form that RUN.md gives>
@@ -186,17 +221,17 @@ Any other memory holds the same five things. Leave out what `SKILL.md` already s
 
 ## Next steps
 
-1. <best first, at most 5>
+1. <best first, at most 5. Include what to resolve before a deferred action>
 
 ## Owner's decisions
 
-- <date>: "<the owner's words>". <what it changes. Skip answers that SKILL.md holds>
+None yet.
 
 ## Tried
 
-- <direction or idea>: <result>. Try again if <what would justify it>.
+None yet.
 
 ## Facts and references
 
-- <gotcha, important fact or link> (run <number>)
+None yet.
 ```
